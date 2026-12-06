@@ -14,6 +14,15 @@ Steps (run on UBELIX; "compile" needs `module load texlive`):
 Safety: sources are untrusted. We only unpack .tex/.dat/.csv/.txt/.sty files with safe
 paths, and compile with -no-shell-escape in a scratch folder.
 """
+
+# This program creates a dataset of charts from research papers on arXiv.
+# fetch	Downloads research papers from arXiv.
+# extract	Finds charts and extracts their numerical data.
+# compile	Converts LaTeX charts into PNG images.
+# pairs	Creates chart-and-table datasets, including matching and mismatching tables.
+
+# Import argparse, a Python library used to read command-line arguments.
+# It allows the user to choose operations such as fetch, extract, compile, and pairs.
 import argparse
 import gzip
 import io
