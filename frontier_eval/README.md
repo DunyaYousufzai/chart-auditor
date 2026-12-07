@@ -2,7 +2,7 @@
 
 Goal: compare API models with our Qwen models on **exactly the same charts, prompt and checker**. The
 only thing that changes is who reads the chart. Our reference results on the same charts are in
-`results/`. Everything runs on a laptop: only the API calls leave your machine.
+`results/`.
 
 ## What is in this folder
 
@@ -26,7 +26,7 @@ several series; at most 2 charts per paper.
 pip install anthropic openai google-genai
 ```
 
-Keys go in environment variables only (never in a file you commit):
+Keys go in environment variables only:
 
 ```bash
 export ANTHROPIC_API_KEY=...
@@ -42,7 +42,7 @@ export GEMINI_API_KEY=...
 
 Run every command from the repository root.
 
-## The specification (keep it identical for every model)
+## The specification (We keep it identical for every model)
 
 - **Prompt:** `READ_PROMPT` in `src/readers/prompts.py`, unchanged. No system prompt, no examples.
 - **Input:** the PNG as it is (no resizing), the image first or alongside the prompt, one chart per request.
@@ -54,9 +54,9 @@ Run every command from the repository root.
   - Claude: `--model claude-opus-5-5 --effort high`. Current Claude models take no temperature. Server-side
     fallbacks are on: if a request is declined it is retried on another model and the reading records
     `usage.served_by`; report how many charts that happened to (normally zero).
-  - GPT: `--model <current GPT vision model id> --detail high` (check the model list in the OpenAI docs;
+  - GPT: `--model <current GPT vision model id> --detail high` (
     `--detail original` is worth one extra run if the model supports it).
-  - Gemini: `--model <current Gemini model id>` (check the Gemini docs).
+  - Gemini: `--model <current Gemini model id>`.
 - Each reading saves the input and output tokens (`usage`), so the cost per chart can be computed.
 
 ## 1. Smoke test (5 charts, a few cents)
@@ -65,9 +65,6 @@ Run every command from the repository root.
 python src/run_reader.py --reader claude --model claude-opus-5-5 --effort high --manifest frontier_eval/data/test_hr/manifest.jsonl --out frontier_eval/readings/claude-opus-5-5_test.jsonl --limit 5 --batch 5
 ```
 
-Open the output file and check that `outputs` holds a table. The file can be resumed: ids already in it
-are skipped, failed requests are left out and retried on the next run. So after the smoke test, run the
-full command below on the same `--out` file.
 
 ## 2. Read the 200 test + 100 val charts
 
@@ -128,7 +125,4 @@ python src/evaluate.py --manifest frontier_eval/data/test_hr/manifest.jsonl --re
 
 Our models run locally on one RTX 4090: ~0.6 s per chart for 9 readings, no per-chart cost.
 
-## When you are done
 
-Commit `frontier_eval/readings/<model>_*.jsonl` and `frontier_eval/results/*_<model>_*.json` to this
-branch, plus the exact model ids and settings you used. Do not commit keys.
