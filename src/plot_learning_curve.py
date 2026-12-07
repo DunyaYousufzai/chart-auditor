@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 C = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
 INK, INK2, GRID, BG = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
-POINTS = [("p25", 257), ("p50", 514), ("p100", 1029)]
+POINTS = [("p0", 0), ("p25", 257), ("p50", 514), ("p100", 1029)]
 
 
 def load(d, name):
@@ -65,12 +65,12 @@ def main():
             ys = [r[key] for _, r in rows]
             ax.plot(xs, ys, color=color, linewidth=2, marker="o", markersize=5, label=label)
             if aug:
-                ax.plot([xs[-1] * 1.18], [aug[key]], color=color, marker="*", markersize=11, linestyle="none")
-        ax.set_xscale("log")
-        ticks = xs + ([xs[-1] * 1.18] if aug else [])
+                ax.plot([xs[-1] + 250], [aug[key]], color=color, marker="*", markersize=11, linestyle="none")
+        ax.set_xscale("linear")
+        ticks = xs + ([xs[-1] + 250] if aug else [])
         ax.set_xticks(ticks, [str(x) for x in xs] + (["1029\n+ 2012\nnew lines"] if aug else []), fontsize=8)
         ax.minorticks_off()
-        ax.set_xlabel("Paper charts in stage-2 training (log scale)", color=INK2, fontsize=9)
+        ax.set_xlabel("Paper charts in stage-2 training", color=INK2, fontsize=9)
         ax.set_ylabel(ylabel, color=INK2, fontsize=9)
         ax.yaxis.grid(True, color=GRID, linewidth=0.8)
         for s in ("top", "right"):
