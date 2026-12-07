@@ -1,3 +1,5 @@
+> Original planning notes of the team (9 Nov 2026, in Spanish), kept for history. The current state is in the README and the report.
+
 # Plan piloto: Cross-Modal Scientific Data Auditor
 
 Borrador para el equipo (Dunya, Adriana, Bill). 9 nov 2026.
