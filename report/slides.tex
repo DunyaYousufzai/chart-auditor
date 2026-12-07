@@ -1,0 +1,275 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\insertframenumber\,/\,\inserttotalframenumber\hspace{1em}\vspace{0.6em}}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{itemize items}{\textbullet}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[ruled,vlined]{algorithm2e}
+\graphicspath{{../docs/figures/}}
+\definecolor{cblue}{HTML}{2A78D6}
+\definecolor{corange}{HTML}{EB6834}
+\definecolor{cgrey}{HTML}{52514E}
+\newcommand{\pct}{\,\%}
+\newcommand{\src}[1]{\par\vfill{\scriptsize\color{cgrey}#1}}
+
+\title{Chart Auditor}
+\subtitle{Reading scientific charts with a small open model\\and checking them against the paper}
+\author{Dunya, Adriana, Bill}
+\institute{Generative AI, University of Neuch\^atel}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{The problem}
+\begin{itemize}
+\item Papers report the same numbers twice: in a chart, and in a table or a sentence.
+\item When they disagree, nobody notices: checking means reading values off a picture.
+\item Large multimodal models can read charts, but they are paid APIs, cannot see confidential submissions, and are
+  less reliable on scientific charts than on web charts.
+\end{itemize}
+\vspace{0.6em}
+\textbf{Question:} can a \emph{small, local, open} model read paper charts well enough to check them, and what limits it?
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Is the problem real? Errors found by reviewers and errata}
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Kind of error & PRISMM-Bench (384) & SPOT (91) \\
+\midrule
+A chart value disagrees with a table or the text & 3 & 1 \\
+Order of two methods differs between chart and table & 3 & 0 \\
+A sentence of the text is contradicted by the chart & 20 & 0 \\
+Two charts disagree, or one copies the other & 5 & 1 \\
+The chart is impossible in itself & 20 & 1 \\
+\midrule
+\textbf{Requires reading a chart} & \textbf{51 (13.3\pct)} & \textbf{3 (3.3\pct)} \\
+\bottomrule
+\end{tabular}
+\vspace{0.8em}
+\begin{itemize}\small
+\item A single table cell that differs from the chart: real but rare ($\sim$1\pct).
+\item One in 7--8 reviewer-flagged inconsistencies needs reading a chart, mostly to check a sentence.
+\item $\Rightarrow$ goal: \textbf{read the chart, check it against tables \emph{and} text}.
+\end{itemize}
+\src{Data: PRISMM-Bench (ICLR 2026), SPOT (2025); every case labelled by hand.}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Contributions}
+\begin{enumerate}
+\item \textbf{Problem validation} on real reviewer reports and errata.
+\item \textbf{A benchmark with exact ground truth}: 2{,}405 real pgfplots charts whose numbers come from the
+  \LaTeX{} source; realistic error kinds and true/false text claims (22{,}852 checks on 987 test charts).
+\item \textbf{A 4B model adapted to paper charts}: two LoRA stages + inference-time steps; local, 5\,GB.
+\item \textbf{A diagnosis}: the reading is the bottleneck, \emph{how} it fails, and when the system should say ``not sure''.
+\end{enumerate}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Benchmark: exact values from the \LaTeX{} source}
+\begin{columns}[T]
+\column{0.52\textwidth}\small
+\begin{itemize}
+\item DaTikZ-v3: TikZ code of $\sim$145k figures. We keep pgfplots bar/line charts whose numbers are in the code
+  $\Rightarrow$ the chart's \textbf{exact table}, no reading by eye.
+\item Split by paper: 987 test, 389 val (arXiv), 1{,}029 train.
+\item Re-compiled from code at 1260\,px (DaTikZ images: 420$\times$420).
+\item Scarce: 1{,}450 new arXiv papers $\rightarrow$ 21 usable charts.
+\end{itemize}
+\column{0.46\textwidth}\small
+\textbf{v1}: chart vs.\ one table (match, or one value / swap / decimal error).\\[0.5em]
+\textbf{v2}: errors from real errata
+\begin{itemize}
+\item rank flip, stale table, duplicated series
+\item text claims, true and false: ``A peaks at $x$'', ``A is above B for every $x$'', ``A increases with $x$''
+\end{itemize}
+Also: synthetic charts, ChartQA (web), to train stage 1 and check forgetting.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Pipeline}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw=cgrey, rounded corners=2pt, align=center, font=\small, minimum height=1.05cm, inner sep=4pt, fill=white},
+  hl/.style={box, draw=cblue, line width=0.9pt},
+  arr/.style={-{Stealth[length=2.2mm]}, cgrey, line width=0.6pt},
+  lab/.style={font=\scriptsize, text=cgrey}]
+\node[box] (paper) {Paper\\\scriptsize chart, table, text};
+\node[hl, right=0.9cm of paper] (read) {Reader\\\scriptsize Qwen3-VL-4B + LoRA\\\scriptsize $N=9$ readings};
+\node[box, right=0.9cm of read] (comb) {Combine\\\scriptsize cell-wise median\\\scriptsize + spread (doubt)};
+\node[box, right=0.9cm of comb] (check) {Checker (code)\\\scriptsize tables: align, unit, tolerance\\\scriptsize claims: value, max, trend, order};
+\node[box, right=0.9cm of check] (out) {Verdict\\\scriptsize match / mismatch\\\scriptsize / not sure};
+\draw[arr] (paper) -- node[lab, above] {chart} (read);
+\draw[arr] (read) -- (comb);
+\draw[arr] (comb) -- (check);
+\draw[arr] (check) -- (out);
+\draw[arr] (paper.south) -- ++(0,-0.55) -| node[lab, pos=0.25, below] {paper table or sentence} (check.south);
+\node[box, above=0.75cm of read, fill=cblue!6] (train) {Adaptation: LoRA 1 on web charts,\\\scriptsize LoRA 2 on paper charts at 1260\,px};
+\node[box, above=0.75cm of check, fill=corange!6] (inf) {Inference time: re-render at 1260\,px,\\\scriptsize FP8 weights, abstain when readings disagree};
+\draw[arr, dashed] (train) -- (read);
+\draw[arr, dashed] (inf.west) -| (comb.north);
+\end{tikzpicture}}
+\vspace{0.8em}
+\begin{itemize}\small
+\item The model \textbf{only reads}; checking is deterministic code that shows which cells or claims differ.
+\item Asking the model directly ``do chart and table agree?'' gave F1 0.19--0.28: it answers ``match''.
+\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{The checker in pseudocode}
+\begin{algorithm}[H]
+\scriptsize
+\For{$k = 1..9$}{$R_k \leftarrow$ parse(VLM(chart, \textsc{ReadPrompt}))\tcp*{temperature 0.7}}
+$M, S \leftarrow$ cell-wise median and spread of $R_1..R_9$\;
+$M \leftarrow$ orient$(M,T)$; \ $\pi \leftarrow$ align\_labels$(M,T)$ \tcp*{identical, then unambiguous, then fuzzy}
+$s \leftarrow$ unit factor in $\{1, 10^{\pm3}, 10^{\pm6}, 100, 0.01\}$ that best fits\;
+\ForEach{aligned cell}{$g \leftarrow |M - sT| / \max(|sT|, 0.05\max|sT|)$; \ flag if $g > \tau$ \tcp*{$\tau$ from validation}}
+verdict $\leftarrow$ mismatch if any flag, not sure if $<50\pct$ of the table found, else match\;
+claims: evaluate value / max / trend / order on $M$ with margin $\tau$\;
+\lIf{spread of the cells used $> \delta$}{not sure (send to a person)}
+\end{algorithm}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Adaptation and inference-time steps: gains}
+\centering
+\includegraphics[width=0.78\linewidth]{gains_by_step.pdf}
+\small
+\begin{itemize}
+\item Reading: \textbf{43.6\pct\ $\rightarrow$ 69.6\pct} of cells within 5\pct; table false alarms 76\pct\ $\rightarrow$ 49\pct.
+\item Claims improve (0.63 $\rightarrow$ 0.79) although never used in training. No forgetting on ChartQA (97.6\pct).
+\item FP8: same scores, 8.5 $\rightarrow$ 5.0\,GB. NF4: 2.6\,GB, $-3.4$ points. 9 readings: +2.1 points over 1.
+\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Comparison with other readers}
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Reader & Size & Cells $\pm$5\pct & v2 table & v2 claims \\
+\midrule
+\textbf{Qwen3-VL-4B + our LoRA} & 4B, local & \textbf{69.0} & \textbf{0.682} & \textbf{0.788} \\
+Qwen3-VL-8B & 8B & 59.8 & 0.620 & 0.727 \\
+Qwen3-VL-4B & 4B & 51.9 & 0.571 & 0.675 \\
+DePlot & 0.3B & 44.3 & 0.522 & 0.502 \\
+ChartGemma & 3B & 31.9 & 0.400 & 0.388 \\
+UniChart & 0.3B & 24.5 & 0.338 & 0.298 \\
+\midrule
+\multicolumn{5}{l}{\emph{200-chart subset, 1 reading:}} \\
+Claude Opus 5.5 & API, \$0.012/chart & 83.5 & 0.825 & 0.904 \\
+Qwen3-VL-4B + our LoRA & 4B, local & 67.9 & 0.677 & 0.782 \\
+\bottomrule
+\end{tabular}
+\vspace{0.6em}
+\begin{itemize}\small
+\item Chart-specific models were trained on web charts: same domain gap. \textbf{Adaptation beats size} (4B $>$ 8B).
+\item Claude reads 15.6 points better, but it is paid and cannot see confidential submissions.
+\end{itemize}
+\src{Data: 987 DaTikZ test charts (top), 200-chart subset (bottom); tolerance picked on validation.}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Oracle: the reading is the bottleneck}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\includegraphics[width=\linewidth]{oracle_noise.pdf}
+\column{0.43\textwidth}\small
+\begin{itemize}
+\item Give the checker the \textbf{true} data: F1 0.958, \textbf{no false alarm}.
+\item 96\pct\ of our model's errors disappear with a perfect reading: they are reading errors.
+\item F1 $>$ 0.9 needs every cell within $\sim$1\pct.
+\item It also found a checker bug (``1.3B'' = ``13B''), now fixed.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Why does reading fail?}
+\centering
+\includegraphics[width=0.74\linewidth]{reading_errors_by_model.pdf}
+\small
+\begin{itemize}
+\item Largest loss: values \textbf{not written} (points of dense lines summarised at the ticks).
+\item LoRA fixed \textbf{structure} (missing rows, shifted $x$), not \textbf{precision}.
+\item Claude: almost no imprecision (0.4\pct), but mixes up series at least as often as we do (6.1\pct\ vs.\ 4.7\pct).
+\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{What causes the false alarms}
+\begin{columns}[c]
+\column{0.58\textwidth}
+\includegraphics[width=\linewidth]{false_alarm_causes.pdf}
+\column{0.40\textwidth}\small
+Charts whose table is correct, flagged anyway:
+\begin{itemize}
+\item 36\pct\ \textbf{structure} (wrong series or $x$)
+\item 33\pct\ \textbf{precision} (5--15\pct\ off)
+\item 26\pct\ far off
+\end{itemize}
+For Claude: 65\pct\ of its false alarms are mixed-up series.\\[0.4em]
+$\Rightarrow$ different problems, different fixes.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Does the system know when it cannot read?}
+\centering
+\includegraphics[width=0.8\linewidth]{abstain_false_alarms.pdf}
+\small
+\begin{itemize}
+\item Set aside the 20\pct\ most doubtful checks: table false alarms \textbf{40\pct\ $\rightarrow$ 30\pct}, errors caught 86 $\rightarrow$ 83\pct. Random: no change.
+\item On tables the 9 verdicts \emph{agree} on the wrong answer: errors are \textbf{systematic}, reading more often cannot fix them.
+\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Would more data help?}
+% LEARNING-CURVE-SLIDE
+\begin{itemize}
+\item Stage 2 retrained with 25\pct, 50\pct, 100\pct\ of the paper charts, and with 2{,}012 new line charts generated
+  from the papers' own \LaTeX{} (same style, new values, exact labels).
+\item \emph{Results being computed.}
+\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Conclusion, limits and next steps}
+\small
+\textbf{Conclusion}
+\begin{itemize}
+\item Checking a chart against its paper needs reading it well; reading is where open models fail.
+\item A local 4B model reads 26 points better than its base and better than larger and chart-specific models.
+\item What remains is mostly structural, systematic, and shared with a frontier model.
+\end{itemize}
+\textbf{Limits}: synthetic errors (kinds from real errata); pgfplots charts only; template claims; one API model on 200 charts.\\[0.4em]
+\textbf{Next}: read legend and ticks first, then each series (structure); calibrate the axis or zoom (precision);
+extract claims from real text and test on the PRISMM-Bench cases.
+\end{frame}
+
+\begin{frame}
+\centering\Large Thank you\\[1em]
+\normalsize Code, data and every result: README of the repository\\
+\small (numbers reproducible without a GPU from \texttt{frontier\_eval/})
+\end{frame}
+
+\end{document}
