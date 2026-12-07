@@ -200,6 +200,42 @@ Mismos 987 gráficos de test, todos a 1260 px:
 - **Sin olvido**: en ChartQA lee 97.6 % de celdas y F1 0.941, igual que el LoRA anterior.
 - Resumen del camino en papers: Qwen base a 420 px F1 0.745 → LoRA etapa 2 en alta resolución 0.790.
 
+## Cuantización FP8
+
+El mejor modelo (LoRA etapa 2 en alta resolución) cuantizado al vuelo a FP8 con vLLM (`--quantization fp8`,
+pesos en 8 bits), misma GPU (RTX 4090), mismos gráficos y mismo N = 9. Umbral elegido en val, como siempre.
+
+| Modelo | Pesos en GPU | Papers: celdas ±5 % | Papers: F1 | ChartQA: celdas ±5 % | ChartQA: F1 | s/gráfico (papers / ChartQA) |
+|---|---|---|---|---|---|---|
+| bf16 (16 bits) | 8.53 GB | 68.7 % | 0.790 | 97.6 % | 0.941 | 0.63 / 0.29 |
+| **FP8 (8 bits)** | **4.98 GB** | 69.4 % | 0.788 | 97.5 % | 0.938 | 0.61 / 0.25 |
+
+- **FP8 no pierde nada medible**: lectura y F1 quedan dentro de ±0.01 en los dos sets, con 42 % menos
+  memoria para los pesos y un poco más rápido. Con umbral fijo de 5 % las falsas alarmas en papers quedan
+  igual (40 % frente a 39 %).
+- La memoria total de la GPU casi no cambia (~20 GB) porque vLLM reserva el resto para la caché; lo que
+  baja es lo que ocupa el modelo, que es lo que decide en qué GPU cabe.
+- La versión de vLLM del contenedor (0.32) ya no tiene `bitsandbytes`; los métodos de 4 bits que quedan
+  (AWQ, GPTQ) necesitan un checkpoint cuantizado de antemano con datos de calibración. Por eso 4 bits va
+  por transformers (abajo).
+- Resultados: `quant_json/`.
+
+### 4 bits (NF4, bitsandbytes, con transformers)
+
+Mismo modelo cuantizado al cargar a 4 bits NF4 (`QwenHFReader(quantization="bnb4")`). Como transformers
+es más lento que vLLM, la referencia justa es el mismo modelo en bf16 **también con transformers**.
+Mismos 987 gráficos de papers, N = 9, RTX 4090.
+
+| Modelo (transformers) | Pesos | Memoria GPU pico | Papers: celdas ±5 % | Papers: F1 (umbral de val) | Papers: F1 (umbral fijo 5 %) | s/gráfico |
+|---|---|---|---|---|---|---|
+| bf16 | 8.27 GiB | 14.4 GB | 68.0 % | 0.790 | 0.784 | 5.2 |
+| **NF4 (4 bits)** | **2.62 GiB** | **9.0 GB** | 65.4 % | 0.765 | 0.765 | 6.9 |
+
+- **4 bits sí cuesta algo**: −2.6 puntos de lectura y −0.02 de F1, a cambio de pesos 3× más chicos.
+  Con FP8 no se perdía nada, así que **FP8 es el punto dulce**; 4 bits sirve si la GPU tiene ~10 GB.
+- Es más lento (6.9 frente a 5.2 s/gráfico): bitsandbytes descomprime los pesos en cada paso.
+- En ChartQA la lectura casi no cambia (97.2 % frente a 97.6 % en bf16 con vLLM).
+
 ## Qué sigue (ideas)
 
 - **Más datos de papers**: con 1.047 gráficos el LoRA ya sube 8.6 puntos; DaTikZ tiene más figuras TikZ
