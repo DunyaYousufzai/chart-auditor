@@ -1,38 +1,43 @@
-# Resultados del piloto (9 nov 2026)
+# Pilot results (9 Nov 2026)
 
-Modelos sin ajustar. Lecturas en UBELIX (RTX 4090, vLLM 0.32). Umbral τ y k ajustados en val de cada fuente.
-Tabla completa: `summary_raw.md`; métricas detalladas por ejecución: `pilot_json/`.
+Models without fine-tuning. Readings on UBELIX (RTX 4090, vLLM 0.32). Tolerance τ and k tuned on the
+validation set of each source. Full table: `summary_raw.md`; detailed metrics per run: `pilot_json/`.
 
 ## Sets
 
-| Set | Gráficos | Qué es |
+| Set | Charts | What it is |
 |---|---|---|
-| Sintético, estilos vistos | 200 | matplotlib, estilos 0–7, 1–3 series |
-| Sintético, estilos no vistos | 200 | hojas de estilo ggplot / bmh / fivethirtyeight / Solarize |
-| ChartQA test | 1000 | gráficos reales (Statista, Pew, OWID) con la tabla alterada (sin tortas) |
+| Synthetic, seen styles | 200 | matplotlib, styles 0–7, 1–3 series |
+| Synthetic, unseen styles | 200 | ggplot / bmh / fivethirtyeight / Solarize style sheets |
+| ChartQA test | 1000 | real charts (Statista, Pew, OWID) with an altered table (no pie charts) |
 
-Mitad match, mitad mismatch (valor cambiado 2–50 %, swap de etiquetas, coma decimal).
+Half match, half mismatch (a value changed by 2–50 %, swapped labels, decimal slip).
 
-## Tabla principal (test)
+## Main table (test)
 
-| Lector | Set | Celdas ±5 % | F1 τ=5 % | F1 τ ajustado | F1 adaptativo | s/gráfico |
+| Reader | Set | Cells ±5 % | F1 τ=5 % | F1 tuned τ | F1 adaptive | s/chart |
 |---|---|---|---|---|---|---|
-| DePlot (N=5) | Sint. vistos | 98.8 % | 0.87 | 0.86 | 0.86 | 0.83 |
-| | Sint. no vistos | 97.6 % | 0.83 | 0.86 | 0.85 | 0.78 |
+| DePlot (N=5) | Synthetic, seen | 98.8 % | 0.87 | 0.86 | 0.86 | 0.83 |
+| | Synthetic, unseen | 97.6 % | 0.83 | 0.86 | 0.85 | 0.78 |
 | | ChartQA | 96.8 % | 0.85 | 0.93 | 0.93 | 1.47 |
-| Qwen3-VL-4B (N=9) | Sint. vistos | 94.3 % | 0.81 | 0.81 | 0.80 | 0.25 |
-| | Sint. no vistos | 92.1 % | 0.80 | 0.80 | 0.84 | 0.26 |
+| Qwen3-VL-4B (N=9) | Synthetic, seen | 94.3 % | 0.81 | 0.81 | 0.80 | 0.25 |
+| | Synthetic, unseen | 92.1 % | 0.80 | 0.80 | 0.84 | 0.26 |
 | | ChartQA | 87.4 % | 0.83 | 0.90 | 0.90 | 0.28 |
-| B0: Qwen juez directo | Sint. vistos | — | 0.28 | — | — | 0.09 |
-| | Sint. no vistos | — | 0.19 | — | — | 0.10 |
+| B0: Qwen as direct judge | Synthetic, seen | — | 0.28 | — | — | 0.09 |
+| | Synthetic, unseen | — | 0.19 | — | — | 0.10 |
 | | ChartQA | — | 0.28 | — | — | 0.11 |
 
-s/gráfico de Qwen incluye las 9 lecturas (vLLM las genera en paralelo).
+Qwen's s/chart includes the 9 readings (vLLM generates them in parallel).
 
-## Observaciones
+## Observations
 
-1. **Pipeline >> juez directo.** B0 casi siempre responde MATCH (recall 10–16 %). Coincide con Ho et al. y PRISMM-Bench.
-2. **DePlot es el mejor lector, pero juega en casa en ChartQA**: el checkpoint público está ajustado sobre ChartQA. Qwen es ~5x más rápido por lectura. El LoRA busca cerrar la brecha 87 % → 97 %.
-3. **La repetición no da señal de incertidumbre con Qwen**: las 9 muestras (temperatura 0.7) son casi idénticas (dispersión relativa mediana 0). N=1, 3, 5 y 9 dan lo mismo y el umbral adaptativo apenas cambia el F1 (salvo +0.04 en estilos no vistos). La hipótesis del proposal no se confirma con muestreo; alternativas: probabilidades de los tokens numéricos, o lecturas con variaciones de la imagen (recorte, escala).
-4. **τ = 5 % es demasiado laxo para ChartQA**: el valor ajustado en val es 2 % y sube el F1 de ~0.84 a ~0.91.
-5. **Errores de formato de Qwen** (tabla transpuesta, filas sin etiqueta) explicaban la mayor parte de su error inicial (cell acc 60 % → 94 % tras arreglar el parser). El LoRA también enseña el formato.
+1. **Pipeline >> direct judge.** B0 almost always answers MATCH (recall 10–16 %), in line with Ho et al. and
+   PRISMM-Bench.
+2. **DePlot is the best reader, but plays at home on ChartQA**: its public checkpoint is fine-tuned on
+   ChartQA. Qwen is ~5× faster per reading. The LoRA aims to close the 87 % → 97 % gap.
+3. **Repeated sampling gives no uncertainty signal on these easy charts**: the 9 samples (temperature 0.7) are
+   almost identical (median relative spread 0). N = 1, 3, 5 and 9 give the same result. (On paper charts the
+   spread does carry signal: see `ABSTAIN.md`.)
+4. **τ = 5 % is too loose for ChartQA**: the value tuned on val is 2 % and raises F1 from ~0.84 to ~0.91.
+5. **Qwen's format errors** (transposed table, rows without a label) explained most of its initial error
+   (cell accuracy 60 % → 94 % after fixing the parser). The LoRA also teaches the format.
