@@ -1,32 +1,25 @@
-# Comparación con otros modelos abiertos
+# Comparison with Other Open Models
 
-Mismos 987 gráficos de papers (DaTikZ test, 1260 px), mismo checker, tolerancia elegida en val. Solo
-cambia quién lee el gráfico. Benchmark v2 (`bench_v2.py`): "balanceado" = promedio entre aceptar lo
-que está bien y detectar cada tipo de error; las falsas alarmas son la parte de lo que está bien que se
-marca como error.
+Same 987 paper charts (DaTikZ test, 1260 px), same checker, tolerance selected on val. Only
+who reads the chart changes. Benchmark v2 (`bench_v2.py`): "balanced" = average between accepting what
+is correct and detecting each type of error; false alarms are the part of what is correct that is
+marked as an error.
 
-| Lector | Tamaño | Lecturas | Celdas ±5 % | v2 tabla: balanceado | v2 tabla: falsas alarmas | v2 afirmaciones: balanceado | v2 afirmaciones: falsas alarmas |
+| Reader | Size | Readings | Cells ±5% | v2 table: balanced | v2 table: false alarms | v2 statements: balanced | v2 statements: false alarms |
 |---|---|---|---|---|---|---|---|
-| Oráculo (datos reales) | — | — | 100 % | 0.984 | 0 % | 1.000 | 0 % |
-| **Qwen3-VL-4B + nuestro LoRA** | 4B | 9 | **69.0 %** | **0.682** | **49 %** | **0.788** | **25 %** |
-| Qwen3-VL-8B base (FP8) | 8B | 9 | 59.8 % | 0.620 | 58 % | 0.727 | 31 % |
-| Qwen3-VL-4B base | 4B | 9 | 51.9 % | 0.571 | 64 % | 0.675 | 37 % |
-| Qwen3-VL-2B base | 2B | 9 | 40.7 % | 0.498 | 76 % | 0.597 | 45 % |
-| DePlot (gráfico → tabla) | 0.3B | 1 | 44.3 % | 0.522 | 72 % | 0.502 | 53 % |
-| ChartGemma | 3B | 1 | 31.9 % | 0.400 | 78 % | 0.388 | 64 % |
-| UniChart (gráfico → tabla) | 0.3B | 1 | 24.5 % | 0.338 | 88 % | 0.298 | 72 % |
+| Oracle (real data) | — | — | 100% | 0.984 | 0% | 1.000 | 0% |
+| **Qwen3-VL-4B + our LoRA** | 4B | 9 | **69.0%** | **0.682** | **49%** | **0.788** | **25%** |
+| Qwen3-VL-8B base (FP8) | 8B | 9 | 59.8% | 0.620 | 58% | 0.727 | 31% |
+| Qwen3-VL-4B base | 4B | 9 | 51.9% | 0.571 | 64% | 0.675 | 37% |
+| Qwen3-VL-2B base | 2B | 9 | 40.7% | 0.498 | 76% | 0.597 | 45% |
+| DePlot (chart → table) | 0.3B | 1 | 44.3% | 0.522 | 72% | 0.502 | 53% |
+| ChartGemma | 3B | 1 | 31.9% | 0.400 | 78% | 0.388 | 64% |
+| UniChart (chart → table) | 0.3B | 1 | 24.5% | 0.338 | 88% | 0.298 | 72% |
 
-- **Las herramientas que ya existen para pasar gráficos a tablas (DePlot, UniChart, ChartGemma) leen mal
-  los gráficos de papers**: fueron entrenadas con gráficos web. Es el mismo problema de dominio del
-  Qwen base.
-- **La adaptación pesa más que el tamaño**: nuestro 4B adaptado lee 9 puntos mejor que el 8B sin
-  adaptar (69.0 % frente a 59.8 %) y gana en las dos partes de v2.
-- **El LoRA mejora también las afirmaciones del texto** (0.675 → 0.788) sin haber sido entrenado para eso:
-  mejora la lectura y la lectura sirve para cualquier verificación.
-- TinyChart no está: necesita el código de su propio repositorio. ChartGemma no documenta un prompt de
-  tabla; usamos el único de cuatro probados que devolvía tablas.
-- En v1, DePlot tiene un F1 (0.765) casi igual al nuestro leyendo mucho peor, porque el F1 premia marcar
-  todo como error. Por eso v2 usa la métrica balanceada.
+- **The tools that already exist for converting charts into tables (DePlot, UniChart, ChartGemma) read paper charts poorly**: they were trained on web charts. It is the same domain problem as with the base Qwen.
+- **Adaptation matters more than size**: our adapted 4B reads 9 points better than the unadapted 8B (69.0% versus 59.8%) and wins in both parts of v2.
+- **LoRA also improves text statements** (0.675 → 0.788) without having been trained for that: it improves reading, and reading is useful for any verification.
+- TinyChart is not included: it requires the code from its own repository. ChartGemma does not document a table prompt; we used the only one of four tested that returned tables.
+- In v1, DePlot has an F1 (0.765) almost equal to ours despite reading much worse, because F1 rewards marking everything as an error. That is why v2 uses the balanced metric.
 
-Resultados: `v2_json/v2_<modelo>_full.json` (987 gráficos) y `_sub.json` (los 200 de la comparación con
-modelos frontera), lectura y v1 en `oracle_json/`.
+Results: `v2_json/v2_<model>_full.json` (987 charts) and `_sub.json` (the 200 used in the comparison with frontier models), readings and v1 in `oracle_json/`.
