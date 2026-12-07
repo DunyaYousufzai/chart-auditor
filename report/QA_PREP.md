@@ -25,7 +25,7 @@ including Claude, abstention. The LoRA is one of several pieces.
 
 **Why not ask the model directly whether chart and table agree?**
 We tried ("direct judge"): F1 0.19–0.28 on synthetic and ChartQA; the model almost always says "match". Keeping
-reading (model) and checking (code) separate also explains *which* cell is wrong. → `PILOTO.md`.
+reading (model) and checking (code) separate also explains *which* cell is wrong. → `PILOT.md`.
 
 ## Data
 
