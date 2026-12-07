@@ -1,72 +1,68 @@
-# ¿Sabe el sistema cuándo no puede leer?
+# Does the system know when it cannot read?
 
-Leemos cada gráfico 9 veces (temperatura 0.7). Si las lecturas no coinciden, el modelo duda. En lugar
-de dar un veredicto igual, el sistema puede decir "no estoy seguro, revísalo a mano" en las
-verificaciones más dudosas (`src/abstain.py`). No cambia el modelo ni cuesta más: las 9 lecturas ya
-existen.
+Every chart is read 9 times (temperature 0.7). When the readings disagree, the model is unsure. Instead of
+giving a verdict anyway, the system can answer "not sure, check by hand" on the most doubtful checks
+(`src/abstain.py`). The model does not change and nothing costs more: the 9 readings already exist.
 
-Dos señales de duda por verificación del benchmark v2, más un control:
+Two doubt signals per check of benchmark v2, plus a control:
 
-- **dispersión**: la mayor dispersión relativa (desvío de las 9 lecturas / valor) entre las celdas que
-  usa la verificación;
-- **desacuerdo**: la parte de las 9 lecturas cuyo propio veredicto difiere del veredicto de la mediana;
-- **al azar**: dejar de lado verificaciones al azar. Una señal sirve solo si le gana a esto.
+- **spread**: the largest relative spread (std of the 9 readings / value) among the cells the check uses;
+- **votes**: the share of the 9 single readings whose own verdict differs from the median reading's verdict;
+- **random**: setting checks aside at random. A signal is useful only if it beats this.
 
-Se deja de lado el a % más dudoso (a = 0…50) y se mide sobre lo que sí se responde. Datos: 987 gráficos
-de DaTikZ test, 11.060 verificaciones de tabla y 11.792 afirmaciones, tolerancia elegida en val.
-Figura: `docs/figures/abstain_false_alarms` (nuestro modelo).
+The a % most doubtful checks are set aside (a = 0…50) and the rest is scored. Data: 987 DaTikZ test charts,
+11,060 table checks and 11,792 claims, tolerance picked on val. Figure: `docs/figures/abstain_false_alarms`.
 
-"Falsas alarmas" acá = verificaciones sin error marcadas como error. No incluye las respuestas "no
-estoy seguro" que el sistema ya daba (por eso es menor que el 49 % / 25 % de `OPEN_MODELS.md`, que sí
-las cuenta).
+"False alarms" here = correct items flagged as errors. It does not include the "not sure" answers the
+system already gave (hence lower than the 49 % / 25 % of `OPEN_MODELS.md`, which count them).
 
-## Resultados (Qwen3-VL-4B + nuestro LoRA)
+## Results (Qwen3-VL-4B + our LoRA)
 
-| Se deja de lado | Tablas, señal dispersión: falsas alarmas / errores detectados | Afirmaciones, señal desacuerdo: falsas alarmas / errores detectados |
+| Set aside | Tables, spread signal: false alarms / errors caught | Claims, votes signal: false alarms / errors caught |
 |---|---|---|
 | 0 % | 40 % / 86 % | 10 % / 82 % |
 | 10 % | 35 % / 84 % | 8 % / 85 % |
 | 20 % | **30 % / 83 %** | **6 % / 86 %** |
 | 30 % | 22 % / 81 % | 5 % / 86 % |
 | 50 % | 12 % / 79 % | 5 % / 86 % |
-| Al azar, 20 % | 39 % / 86 % | 10 % / 82 % |
+| Random, 20 % | 39 % / 86 % | 10 % / 82 % |
 
-- **Dejando de lado el 20 % más dudoso, las falsas alarmas en tablas bajan de 40 % a 30 %** y casi no se
-  pierden errores (86 → 83 %). Con 30 % bajan a 22 %. Al azar no cambia nada (39 %): la señal es real.
-- **En afirmaciones, la señal que sirve es el desacuerdo**: con 20 % de lado, las falsas alarmas bajan de
-  10 % a 6 % y además se detectan más errores (82 → 86 %).
+- **Setting aside the 20 % most doubtful checks cuts table false alarms from 40 % to 30 %** while hardly
+  losing errors (86 → 83 %). At 30 % they fall to 22 %. At random nothing changes (39 %): the signal is real.
+- **For claims, the useful signal is votes**: with 20 % set aside, false alarms go from 10 % to 6 % and
+  more errors are caught (82 → 86 %).
 
-## El hallazgo: en tablas, el modelo se equivoca con seguridad
+## The finding: on tables, the model is confidently wrong
 
-En tablas, el **desacuerdo no sirve** (las falsas alarmas incluso suben: 40 → 41 %). Las 9 lecturas
-dan el mismo veredicto equivocado: el error es **sistemático**, no ruido. Coincide con
-`READING_ERRORS.md`: un tercio de las falsas alarmas son series confundidas o x corridos, y si el modelo
-asigna mal la leyenda lo hace las 9 veces. Leer más veces no arregla eso; hay que cambiar cómo se lee.
+On tables, **votes do not help** (false alarms even rise, 40 → 41 %). The 9 readings give the same wrong
+verdict: the error is **systematic**, not noise. This matches `READING_ERRORS.md`: a third of the false
+alarms are mixed-up series or shifted x, and if the model assigns the legend wrongly it does so all 9 times.
+Reading more often does not fix that; *how* the chart is read has to change.
 
-Lo que sí delata el error es la **dispersión de los valores**: aunque el veredicto se repita, los
-números leídos varían más en los puntos difíciles (líneas sin números escritos).
+What does reveal the error is the **spread of the values**: even when the verdict repeats, the numbers read
+vary more on the hard points (lines without written numbers).
 
-## La adaptación también mejora la duda
+## Adaptation also improves the doubt
 
-| Modelo | Tablas: balanceado con 0 % → 30 % de lado (dispersión) | Afirmaciones: balanceado con 0 % → 30 % de lado (desacuerdo) |
+| Model | Tables: balanced, 0 % → 30 % set aside (spread) | Claims: balanced, 0 % → 30 % set aside (votes) |
 |---|---|---|
-| **Qwen3-VL-4B + nuestro LoRA** | 0.682 → **0.732** | 0.788 → **0.838** |
+| **Qwen3-VL-4B + our LoRA** | 0.682 → **0.732** | 0.788 → **0.838** |
 | Qwen3-VL-8B | 0.620 → 0.657 | 0.727 → 0.743 |
 | Qwen3-VL-4B base | 0.571 → 0.590 | 0.675 → 0.700 |
 
-En los modelos base, abstenerse baja las falsas alarmas pero se pierden muchos errores (el 4B base pasa
-de detectar 79 % a 70 % con 30 % de lado). En el nuestro la duda está mejor ubicada: se pierde poco.
+With the base models, abstaining lowers false alarms but many errors are lost (the 4B base goes from
+catching 79 % to 70 % with 30 % set aside). In ours the doubt sits in the right places: little is lost.
 
-## Qué significa en la práctica
+## In practice
 
-Un revisor puede elegir: con el 20–30 % de los gráficos marcados como "revisar a mano", el resto sale
-con muchas menos falsas alarmas. La duda sale gratis de leer varias veces con un modelo local; con un
-modelo por API costaría 9 veces más.
+A reviewer can choose: with 20–30 % of the charts marked "check by hand", the rest comes out with far fewer
+false alarms. The doubt is free when reading several times with a local model; with an API model it would
+cost 9 times more.
 
-## Límites
+## Limits
 
-- Solo 9 lecturas por gráfico; la dispersión es ruidosa en gráficos con pocas celdas.
-- Las dos señales se eligieron y se miden en el mismo test; no se ajustó nada en él (no hay umbral que
-  elegir: se reporta la curva entera), pero una señal combinada habría que elegirla en val.
+- Only 9 readings per chart; the spread is noisy on charts with few cells.
+- Both signals are chosen and measured on the same test set; nothing is tuned on it (there is no threshold
+  to pick: the whole curve is reported), but a combined signal would have to be chosen on val.
 
-Resultados por modelo: `abstain_json/`.
+Results per model: `abstain_json/`.
