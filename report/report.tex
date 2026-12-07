@@ -1,0 +1,468 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../docs/figures/}}
+\newcommand{\pct}{\,\%}
+\definecolor{cblue}{HTML}{2A78D6}
+\definecolor{corange}{HTML}{EB6834}
+\definecolor{cgreen}{HTML}{1BAF7A}
+\definecolor{cgrey}{HTML}{52514E}
+
+\title{\textbf{Chart Auditor}\\[2pt]\large Reading scientific charts with a small open model and checking them against the paper}
+\author{Dunya, Adriana and Bill\\[2pt]\small Generative AI, University of Neuch\^atel, autumn 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Scientific papers report the same numbers twice: in a chart and in a table or a sentence of the text. When the two
+disagree, a reader or reviewer rarely notices. We build a tool that reads the numbers of bar and line charts from
+papers with a small open vision-language model and checks them against the rest of the paper. We first check that
+the problem is real: in PRISMM-Bench, 13\pct\ of the inconsistencies found by reviewers require reading the data of
+a chart, mostly to check a sentence of the text. We then build a benchmark with exact ground truth by extracting
+the data of 2{,}405 real pgfplots charts from their \LaTeX{} source, with error kinds taken from real errata and
+true/false text claims (22{,}852 checks on 987 test charts). Our system adapts Qwen3-VL-4B with a two-stage LoRA
+(web charts, then paper charts at high resolution) and adds inference-time steps: re-rendering at 1260\,px, nine
+readings combined by the median, FP8 weights, and abstention on doubtful checks. Reading accuracy goes from
+43.6\pct\ to 69.6\pct\ of cells within 5\pct, beating every open model we tried, including an 8B model and three
+chart-specific models, in 5\,GB of weights on one consumer GPU. Claude Opus 5.5 reads 83.5\pct, at about \$0.012 per
+chart through an API. An oracle experiment shows that 96\pct\ of the system's errors come from reading, not from
+the checker, and an error anatomy over eight readers shows \emph{how} reading fails: structure (mixed-up series)
+remains the main error even for the frontier model.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+A chart shows that method A beats method B; the table in the appendix or a sentence of the text says otherwise.
+Such inconsistencies survive peer review because checking them means reading values off a picture. Large
+multimodal models can read charts, but they are costly, they cannot run on confidential submissions under review,
+and on scientific charts they are far less reliable than on the web charts they are usually tested on.
+
+We study whether a \emph{small, local, open} model can do this job, and what limits it. The project went through
+four questions, each answered with an experiment:
+
+\begin{enumerate}
+\item \textbf{Is the problem real?} We label the real errors of PRISMM-Bench~\cite{prismm2026} and SPOT~\cite{son2025spot}
+  (Section~\ref{sec:problem}). Exact chart-vs-table cell mismatches are rare ($\sim$1\pct), but 13\pct\ of the
+  reviewer-flagged inconsistencies need reading a chart. We therefore check charts against both tables and
+  sentences.
+\item \textbf{How do we measure it?} A benchmark whose ground truth is exact because it comes from the \LaTeX{}
+  source of the charts (Section~\ref{sec:data}), with error kinds observed in real errata and text claims.
+\item \textbf{How far can a small open model go?} Domain adaptation of Qwen3-VL-4B~\cite{qwen3vl} with two LoRA
+  stages, plus inference-time improvements (Section~\ref{sec:method}); compared with seven open readers and
+  Claude Opus 5.5 (Section~\ref{sec:results}).
+\item \textbf{Why does reading fail?} An oracle that separates reading errors from checking errors, an anatomy of
+  reading errors across all readers, an abstention study and a learning curve (Section~\ref{sec:analysis}).
+\end{enumerate}
+
+\paragraph{Contributions.}
+(i)~A measurement of how often chart-related inconsistencies occur in real reviewer reports and errata.
+(ii)~A benchmark with exact values from the \LaTeX{} source, realistic error kinds and true/false text claims,
+and a way to generate new paper-style charts by editing the values in the papers' own \LaTeX{} code.
+(iii)~A 4B model adapted to scientific charts that reads 26 points better than its base model and better than an
+8B model and three chart-specific models, running locally in 5\,GB.
+(iv)~A diagnosis: 96\pct\ of errors come from reading; structural errors are systematic and shared with a frontier
+model; the doubt of nine readings can remove a quarter of the false alarms.
+Code, data and every result are in the repository; the numbers of this report can be recomputed without a GPU
+(Appendix~\ref{app:repro}).
+
+%=====================================================================
+\section{Is the problem real?}\label{sec:problem}
+
+We found no dataset of real chart-vs-table inconsistencies and no study of how often they occur. Two public
+datasets contain real errors: PRISMM-Bench~\cite{prismm2026}, 384 inconsistencies flagged by reviewers of ICLR
+2024--2025 submissions, and SPOT~\cite{son2025spot}, 91 errors that led to an erratum or a retraction. We labelled
+every case by whether finding it requires reading the data of a chart (Table~\ref{tab:problem}).
+
+\begin{table}[t]
+\centering\small
+\caption{Real errors that require reading a chart. Labels assigned by hand from the case descriptions.}
+\label{tab:problem}
+\begin{tabular}{lrr}
+\toprule
+Kind of error & PRISMM-Bench (384) & SPOT (91) \\
+\midrule
+A chart value disagrees with a table or the text & 3 (0.8\pct) & 1 (1.1\pct) \\
+The order of two methods differs between chart and table & 3 (0.8\pct) & 0 \\
+A sentence of the text is contradicted by the chart & 20 (5.2\pct) & 0 \\
+Two charts disagree, or one copies the other & 5 (1.3\pct) & 1 (1.1\pct) \\
+The chart is impossible in itself (e.g.\ error bars below 0) & 20 (5.2\pct) & 1 (1.1\pct) \\
+\midrule
+\textbf{Total that requires reading a chart} & \textbf{51 (13.3\pct)} & \textbf{3 (3.3\pct)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our initial target, a single table cell that differs from the chart, is real but rare. The broader problem is
+not: one in seven or eight inconsistencies found by reviewers requires reading a chart, most often to check a
+sentence of the text, and current models solve PRISMM-Bench poorly (27.8--53.9\pct\ according to its authors).
+All these cases share one step: reading exact values from the chart. We therefore set the goal as \emph{reading the
+data of scientific charts and checking it against the rest of the paper}, and build the benchmark to include text
+claims and the error kinds of Table~\ref{tab:problem}. Two caveats: PRISMM only holds errors reviewers
+\emph{noticed}, which under-represents fine numeric errors, and the labels come from one annotator.
+
+%=====================================================================
+\section{Data and benchmark}\label{sec:data}
+
+\paragraph{Paper charts with exact values.} DaTikZ-v3~\cite{belouadi2024automatikz,datikzv3} holds the TikZ code of
+about 145k figures. We keep pgfplots bar and line charts whose numbers are written in the code
+(\texttt{\textbackslash addplot coordinates} or inline tables), with 1--4 series sharing the same $x$ values and
+2--15 points, and drop log axes, polar or 3D plots, points outside the axis limits and legends drawn outside the
+picture. The table extracted from the code is the chart's exact data, with no reading by eye. Splits are made by
+\emph{paper}, never by figure: 995 test and 399 validation charts from arXiv papers, and 1{,}047 training charts
+(arXiv and TeX.StackExchange) from other papers. DaTikZ stretches every image to $420\times420$\,px; we
+re-compile each chart from its code at 1260\,px with its real aspect ratio (987 test, 389 val and 1{,}029 train
+charts compile). Recent arXiv papers confirm how scarce such charts are: 1{,}450 papers from 2026 gave 21 usable
+charts.
+
+\paragraph{Benchmark v1 (chart vs.\ table).} Each chart gets one ``paper table'': its own data (match, possibly
+in another unit, e.g.\ thousands) or the data with one error (a value changed by 2--50\pct, two rows swapped, a
+decimal slip). Half match, half mismatch.
+
+\paragraph{Benchmark v2 (realistic errors and text claims).} From the same charts we generate many checks per chart
+(\texttt{bench\_v2.py}, \texttt{claims.py}): the v1 kinds; a \emph{rank flip} (two methods swapped in one row); a
+\emph{stale table} (every cell moved by 2 or 5\pct, as when a table is left from an older run); a \emph{duplicated
+series}; and five kinds of \emph{text claims}, true and false: ``at $x$, A is $v$'', ``A peaks at $x$'', ``A increases
+with $x$'', ``A is above B for every $x$'', ``at $x$, A is higher than B''. False claims are wrong by a clear margin
+($\geq$10\pct). The test set has 22{,}852 checks on 987 charts (11{,}060 table checks, 11{,}792 claims); validation
+8{,}777. A chart is read once and every check reuses that reading.
+
+\paragraph{Other sets.} Synthetic matplotlib charts (2{,}000 train; 200 test with seen styles, 200 with unseen
+styles) and ChartQA~\cite{masry2022chartqa} web charts with altered tables (8{,}000 train, 1{,}000 test), used for
+the first adaptation stage and to check that adapting to papers does not degrade web charts. For the comparison
+with an API model, a stratified subset of 200 test and 100 validation charts is packaged in the repository.
+
+\paragraph{Metrics.} \emph{Cells $\pm$5\pct}: share of the chart's true values read within 5\pct, after aligning
+labels. \emph{v1 F1}: detection of the altered tables. \emph{Balanced}: the mean of the share of correct items
+accepted and the mean, over error kinds, of the share caught; ``not sure'' counts as neither. We report false alarms
+separately because F1 rewards flagging everything (flagging every chart gives F1 0.667 on v1).
+
+%=====================================================================
+\section{Method}\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw=cgrey, rounded corners=2pt, align=center, font=\small, minimum height=1.05cm, inner sep=4pt, fill=white},
+  hl/.style={box, draw=cblue, line width=0.9pt},
+  arr/.style={-{Stealth[length=2.2mm]}, cgrey, line width=0.6pt},
+  lab/.style={font=\scriptsize, text=cgrey}]
+\node[box] (paper) {Paper\\\scriptsize chart, table, text};
+\node[hl, right=0.9cm of paper] (read) {Reader\\\scriptsize Qwen3-VL-4B + LoRA\\\scriptsize $N=9$ readings};
+\node[box, right=0.9cm of read] (comb) {Combine\\\scriptsize cell-wise median\\\scriptsize + spread (doubt)};
+\node[box, right=0.9cm of comb] (check) {Checker (code)\\\scriptsize tables: align, unit, tolerance\\\scriptsize claims: value, max, trend, order};
+\node[box, right=0.9cm of check] (out) {Verdict\\\scriptsize match / mismatch\\\scriptsize / not sure};
+\draw[arr] (paper) -- node[lab, above] {chart} (read);
+\draw[arr] (read) -- (comb);
+\draw[arr] (comb) -- (check);
+\draw[arr] (check) -- (out);
+\draw[arr] (paper.south) -- ++(0,-0.55) -| node[lab, pos=0.25, below] {paper table or sentence} (check.south);
+\node[box, above=0.75cm of read, fill=cblue!6] (train) {Adaptation: LoRA 1 on web charts,\\\scriptsize LoRA 2 on paper charts at 1260\,px};
+\node[box, above=0.75cm of check, fill=corange!6] (inf) {Inference time: re-render at 1260\,px,\\\scriptsize FP8 weights, abstain when readings disagree};
+\draw[arr, dashed] (train) -- (read);
+\draw[arr, dashed] (inf.west) -| (comb.north);
+\end{tikzpicture}}
+\caption{Pipeline. The model only reads; checking is deterministic code that reports which cells or claims differ.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Reading and checking}
+
+The pipeline is in Figure~\ref{fig:pipeline} and Algorithm~\ref{alg:audit}. The reader receives the chart and one
+fixed prompt asking for the data table (one line per $x$ value, one column per series, numbers only). It is sampled
+$N=9$ times at temperature 0.7 with vLLM~\cite{kwon2023vllm}; the nine tables are parsed, aligned to the first
+usable one and combined cell by cell with the median, a form of self-consistency~\cite{wang2023selfconsistency}.
+The standard deviation across the nine readings is kept as a measure of doubt.
+
+The checker is plain Python. It orients the reading (models often write tables sideways), aligns row and series
+labels (identical labels first, then normalised labels only when unambiguous, then fuzzy matching; numeric labels
+only match the same number), finds the unit factor $s$ (1, $10^{\pm3}$, $10^{\pm6}$, 100 or 0.01) that best explains
+the table, and flags a cell when its relative gap exceeds a tolerance $\tau$ chosen on validation. Gaps are relative to
+$\max(|t|, 0.05\max|t|)$ so that small values on a large axis do not produce huge relative errors. A claim is
+evaluated on the reading with the same tolerance. The model never decides a verdict, so every flag comes with the
+cells or claim that caused it.
+
+\begin{algorithm}[t]
+\caption{Auditing one chart}\label{alg:audit}
+\small
+\KwIn{chart image $I$; paper table $T$ or claims $\mathcal{C}$; tolerance $\tau$ (from validation); abstention threshold $\delta$}
+\KwOut{verdict per check, with the cells that differ}
+\For{$k \leftarrow 1$ \KwTo $N$}{$R_k \leftarrow \mathrm{parse}(\mathrm{VLM}(I, \textsc{ReadPrompt}))$ \tcp*{sampled, temperature 0.7}}
+$M, S \leftarrow$ cell-wise median and spread of $R_1..R_N$ after aligning labels to $R_1$\;
+\If{$T$ is given}{
+  $M \leftarrow \mathrm{orient}(M, T)$; $\;\pi \leftarrow \mathrm{align\_labels}(M, T)$\;
+  $s \leftarrow \arg\min_{s} \sum_{(i,j)} |M_{\pi(i,j)} - s\,T_{ij}|$ \tcp*{unit factor}
+  \ForEach{aligned cell $(i,j)$}{
+    $g_{ij} \leftarrow |M_{\pi(i,j)} - s T_{ij}| \,/\, \max(|sT_{ij}|,\ 0.05\max|sT|)$\;
+    flag $(i,j)$ \textbf{if} $g_{ij} > \tau$\;
+  }
+  verdict $\leftarrow$ mismatch if any flag; not sure if fewer than half of $T$ was found; else match\;
+}
+\ForEach{claim $c \in \mathcal{C}$}{verdict$_c \leftarrow$ evaluate $c$ on $M$ with margin $\tau$ (not sure if cells are missing)\;}
+\If{doubt (largest relative spread in $S$ of the cells used) $> \delta$}{verdict $\leftarrow$ not sure (send to a person)\;}
+\end{algorithm}
+
+\subsection{Adaptation}
+
+\paragraph{LoRA, stage 1 (web charts).} LoRA~\cite{hu2022lora} with rank 16 and $\alpha=32$ on all linear layers of
+the language model (33M parameters, 0.74\pct\ of the model); the vision encoder is frozen. The target is the
+chart's true table in the prompt's format; only the answer tokens count in the loss. 2{,}000 synthetic and 8{,}000
+ChartQA charts, 2 epochs, effective batch 16, learning rate $10^{-4}$ with cosine decay; 2\,h\,17 on one RTX 4090.
+
+\paragraph{LoRA, stage 2 (paper charts at high resolution).} A second LoRA on top of the merged stage-1 model,
+trained on the 1{,}029 re-rendered training charts (repeated three times, so that paper charts weigh more) plus
+1{,}100 synthetic and 1{,}100 ChartQA charts to avoid forgetting; images up to 1280\,px; the checkpoint with the best
+validation loss on papers is kept (1\,h\,48). No paper of the test or validation set appears in training.
+
+\paragraph{New paper-style charts.} Real paper charts with exact values are scarce, so we generate more of them from
+the training charts' own code (\texttt{augment\_lines.py}): the \LaTeX{} is kept exactly (axes, legend, colours,
+fonts), only the $y$ values of the \texttt{\textbackslash addplot} coordinates change (each series scaled by a
+random factor in $[0.85, 1.15]$ plus 6\pct\ noise per point, clipped to the original range so that every point stays
+inside the axis). The new table is extracted from the new code with the same extractor, so labels are exact by
+construction. From 625 training line charts we obtain 2{,}012 new ones (Section~\ref{sec:lc}).
+
+\subsection{Inference-time improvements}
+
+\textbf{Re-rendering} the charts at 1260\,px from their code instead of DaTikZ's $420\times420$ images.
+\textbf{Nine readings and the median} instead of one. \textbf{Quantization}: FP8 weights in vLLM, and NF4 4-bit
+weights with bitsandbytes~\cite{dettmers2023qlora} in transformers. \textbf{Abstention}: the system answers ``not
+sure'' on the checks whose readings disagree most (selective prediction~\cite{geifman2017selective}).
+
+%=====================================================================
+\section{Results}\label{sec:results}
+
+\begin{table}[t]
+\centering\small
+\caption{Gains step by step on the 987 DaTikZ test charts (9 readings, tolerance picked on validation). Table
+false alarms: share of correct tables not accepted (benchmark v2). $^*$On the checks still answered.}
+\label{tab:gains}
+\begin{tabular}{llrrrrr}
+\toprule
+Step & Kind & Cells $\pm$5\pct & v1 F1 & v2 table & False al. & v2 claims \\
+\midrule
+Qwen3-VL-4B, 420\,px & baseline & 43.6 & 0.747 & 0.507 & 76\pct & 0.626 \\
++ LoRA stage 1 (web charts) & adaptation & 51.6 & 0.750 & 0.547 & 66\pct & 0.640 \\
++ LoRA stage 2 (paper charts) & adaptation & 59.6 & 0.755 & 0.618 & 63\pct & 0.736 \\
++ re-render at 1260\,px & inference & 68.9 & 0.777 & 0.675 & 51\pct & 0.793 \\
++ stage 2 retrained at 1260\,px & adaptation & 69.0 & \textbf{0.793} & 0.682 & 49\pct & 0.788 \\
++ FP8 weights (8.5\,$\rightarrow$\,5.0\,GB) & inference & \textbf{69.6} & 0.790 & \textbf{0.683} & 49\pct & 0.790 \\
++ abstain on 20\pct\ most doubtful & inference & -- & -- & 0.711$^*$ & 41\pct$^*$ & 0.834$^*$ \\
+\midrule
+\multicolumn{7}{l}{\emph{Ablations of our model:}} \\
+1 reading instead of 9 & & 66.9 & 0.781 & 0.661 & 57\pct & 0.774 \\
+NF4 4-bit weights (2.6\,GB) & & 65.6 & 0.765 & 0.660 & 53\pct & 0.776 \\
+Base model at 1260\,px, no LoRA & & 51.9 & 0.763 & 0.571 & 64\pct & 0.675 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\linewidth]{gains_by_step.pdf}
+\caption{Reading and checking scores after each step (Table~\ref{tab:gains}). Data: 987 DaTikZ test charts.}
+\label{fig:gains}
+\end{figure}
+
+\paragraph{Gains.} Table~\ref{tab:gains} and Figure~\ref{fig:gains} score every step with the same scripts on the
+same charts. Reading goes from 43.6\pct\ to 69.6\pct\ of cells within 5\pct; table false alarms fall from 76\pct\ to
+49\pct; the balanced score on text claims rises from 0.63 to 0.79 although no claim was ever used in training. The
+two LoRA stages give +16 points; re-rendering at high resolution, an inference-time change with no training, gives
+the largest single step (+9.3). Retraining on sharper charts adds little reading but improves detection (F1 0.777
+$\rightarrow$ 0.793). FP8 loses nothing and saves 42\pct\ of the weight memory; NF4 costs 3.4 points for weights
+3.3$\times$ smaller. Nine readings add 2.1 points over one. The v1 F1 moves only from 0.747 to 0.793 over all these
+steps: it rewards flagging everything and hides most of the change, which is why we rely on the balanced v2 scores.
+Adapting to papers does not degrade web charts: on ChartQA the final model reads 97.6\pct\ of cells (base model
+87.4\pct).
+
+\begin{table}[t]
+\centering\small
+\caption{Readers on the DaTikZ test set. Top: 987 charts. Bottom: the 200-chart subset, one reading each, with
+Claude Opus 5.5 through its API (effort high).}
+\label{tab:readers}
+\begin{tabular}{lllrrr}
+\toprule
+Reader & Size & Readings & Cells $\pm$5\pct & v2 table & v2 claims \\
+\midrule
+Oracle (true data) & -- & -- & 100.0 & 0.984 & 1.000 \\
+\textbf{Qwen3-VL-4B + our LoRA} & 4B & 9 & \textbf{69.0} & \textbf{0.682} & \textbf{0.788} \\
+Qwen3-VL-8B (FP8) & 8B & 9 & 59.8 & 0.620 & 0.727 \\
+Qwen3-VL-4B & 4B & 9 & 51.9 & 0.571 & 0.675 \\
+DePlot~\cite{liu2023deplot} & 0.3B & 1 & 44.3 & 0.522 & 0.502 \\
+Qwen3-VL-2B & 2B & 9 & 40.7 & 0.498 & 0.597 \\
+ChartGemma~\cite{masry2024chartgemma} & 3B & 1 & 31.9 & 0.400 & 0.388 \\
+UniChart~\cite{masry2023unichart} & 0.3B & 1 & 24.5 & 0.338 & 0.298 \\
+\midrule
+Claude Opus 5.5 (API, ${\approx}\$0.012$ / chart) & -- & 1 & 83.5 & 0.825 & 0.904 \\
+\textbf{Qwen3-VL-4B + our LoRA} (local) & 4B & 1 & 67.9 & 0.677 & 0.782 \\
+Qwen3-VL-8B (FP8) & 8B & 1 & 57.8 & 0.628 & 0.726 \\
+Qwen3-VL-4B & 4B & 1 & 47.3 & 0.563 & 0.670 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comparison with other readers.} Table~\ref{tab:readers} changes only who reads the chart. The existing
+chart-to-table models read paper charts poorly: they were trained on web charts, the same domain gap our base model
+has. \emph{Adaptation matters more than size}: our 4B model reads 9 points better than the 8B model of the same
+family. Claude Opus 5.5 reads 15.6 points better than our model on the same 200 charts; it costs about 1{,}790 input
+and 235 output tokens per chart through an API, and cannot be run locally on confidential submissions. Our model
+runs on one consumer GPU in 5\,GB (0.6\,s per chart for nine readings with vLLM). In an earlier pilot, asking a model
+directly whether chart and table agree (``direct judge'') gave F1 0.19--0.28 with Qwen3-VL-4B: the model almost
+always answered ``match'', which is why we keep reading and checking separate.
+
+%=====================================================================
+\section{Why does reading fail?}\label{sec:analysis}
+
+\subsection{Oracle: the reading is the bottleneck}
+
+We replace the model's reading with the chart's true data and run the same checker. With a perfect reading, F1 is
+0.958 with \emph{no} false alarm; the only misses are 2\pct\ changes, as large as the tolerance. For every chart our
+model gets wrong, we ask whether the oracle gets it right: in 312 of 324 cases (96\pct) it does, so the error is the
+reading. Adding noise to the perfect reading (Figure~\ref{fig:oracle}) shows how good reading must be: F1 above 0.9
+needs every cell within about 1\pct; at 5\pct\ F1 falls to 0.73 and from 8\pct\ on it equals flagging everything. The
+oracle also exposed a bug: the checker treated ``1.3B'' and ``13B'', or ``+'' and ``+++'', as the same label, which
+flagged 4.8\pct\ of matching charts even with a perfect reading. After the fix the oracle has no false alarm; the
+models barely change because their errors come from reading.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.47\linewidth}\centering
+\includegraphics[width=\linewidth]{oracle_noise.pdf}
+\caption{Checker F1 when the true data is read with a relative error $\sigma$.}\label{fig:oracle}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.51\linewidth}\centering
+\includegraphics[width=\linewidth]{false_alarm_causes.pdf}
+\caption{Main reading error behind each false alarm, on charts whose table is correct.}\label{fig:fa}
+\end{subfigure}
+\caption{Diagnosis on the 987 DaTikZ test charts.}
+\end{figure}
+
+\subsection{Anatomy of reading errors}
+
+For every true cell we record what the reader did with it: correct (within 5\pct), imprecise (5--15\pct), far off,
+\emph{wrong series} (it equals another series' value at the same $x$), \emph{shifted $x$} (the same series at another
+$x$), power of ten, or not written at all (Figure~\ref{fig:anatomy}, Table~\ref{tab:anatomy}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{reading_errors_by_model.pdf}
+\caption{What each reader does with the 13{,}831 cells of the 987 test charts.}
+\label{fig:anatomy}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Reading errors on the 200-chart subset, one reading each (share of the true cells).}
+\label{tab:anatomy}
+\begin{tabular}{lrrrrrr}
+\toprule
+Reader & Correct & Imprecise & Far off & Wrong series & Shifted $x$ & Not written \\
+\midrule
+Claude Opus 5.5 & 83.6 & 0.4 & 0.7 & \textbf{6.1} & 0.1 & 9.0 \\
+Qwen3-VL-4B + our LoRA & 63.4 & 3.9 & 6.6 & 4.7 & 1.9 & 17.7 \\
+Qwen3-VL-8B & 54.9 & 4.8 & 6.5 & 5.1 & 3.8 & 24.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three findings. (1) \emph{The largest loss is not misreading but not writing}: 18.5\pct\ of the cells are missing from
+our model's reading (28\pct\ for the base model), mostly on lines with many points, which the model summarises at the
+tick positions. This leaves cells unchecked but causes no false alarm. (2) \emph{The LoRA fixed structure, not
+precision}: it reduced missing rows and series, shifted $x$ and far-off values, but not imprecise readings (126
+$\rightarrow$ 128 false alarms) nor mixed-up series (79 $\rightarrow$ 88). Among our model's false alarms
+(Figure~\ref{fig:fa}), 36\pct\ are structural (wrong series or shifted $x$), 33\pct\ imprecise and 26\pct\ far off.
+(3) \emph{Structure is the open problem for every reader}: Claude reads values almost perfectly once it has the right
+point (0.4\pct\ imprecise) but mixes up series at least as often as our model (6.1\pct), and 65\pct\ of its false
+alarms come from that. Reading is hardest on lines without written numbers and with many points (51\pct\ of cells
+correct with 11--20 points per series, 85\pct\ when numbers are written on the chart).
+
+\subsection{Does the system know when it cannot read?}
+
+Setting aside the checks whose nine readings disagree most turns doubt into a ``check by hand'' answer
+(Figure~\ref{fig:abstain}). For tables, the useful signal is the \emph{spread} of the values read: setting aside the
+20\pct\ most doubtful checks cuts false alarms from 40\pct\ to 30\pct\ (22\pct\ at 30\pct) while the share of errors
+caught moves only from 86\pct\ to 83\pct. Setting checks aside at random changes nothing. For claims, the
+disagreement of the nine verdicts works better (false alarms 10\pct\ $\rightarrow$ 6\pct, errors caught 82\pct\
+$\rightarrow$ 86\pct). For tables, however, the nine verdicts \emph{agree} on the wrong answer: the error is
+systematic, consistent with the structural errors above. Reading more often cannot fix it; the way the chart is read
+has to change. The adapted model's doubt is also better placed than the base models': its balanced table score rises
+from 0.682 to 0.732 with 30\pct\ set aside, against 0.571 to 0.590 for the base 4B.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{abstain_false_alarms.pdf}
+\caption{False alarms on the checks still answered when the most doubtful ones are set aside (our model, 987 test
+charts).}
+\label{fig:abstain}
+\end{figure}
+
+\subsection{Would more data help?}\label{sec:lc}
+
+% LEARNING-CURVE
+We retrain stage 2 with 25\pct, 50\pct\ and 100\pct\ of the paper training charts, and with the 2{,}012 generated
+paper-style line charts added, and read the test charts with each model. \emph{Results are being computed and will
+be added in the final version.}
+
+%=====================================================================
+\section{Discussion}
+
+\paragraph{Why the reader is not good enough, and what would fix it.} The experiments rule out several explanations.
+It is not the checker (oracle). It is not mainly model size (the adapted 4B beats the 8B). Resolution mattered
+(+9 points) and domain adaptation mattered (+16 points). What remains has a shape: series assigned to the wrong
+legend entry or $x$ value, imprecise values on unlabelled lines, and points not written on dense lines. These errors
+are systematic and shared with a frontier model. They suggest changing \emph{how} a chart is read rather than only
+training more: read the legend and the $x$ ticks first and then each series anchored to them (structure); calibrate
+the axis from its tick labels and convert pixels to values, or zoom on a region before reading (precision); and ask
+for the exact $x$ values of the paper's table (coverage).
+
+\paragraph{Limitations.} The benchmark's errors are synthetic, even if their kinds come from real errata; the real
+cases of PRISMM-Bench were labelled but not run end to end, because that needs extracting claims from the text. The
+charts are pgfplots charts with numbers in their code: a specific, if realistic, style. Claims are generated from
+templates, not written by authors. The frontier comparison uses one model on 200 charts with one reading. The
+problem-validation labels come from one annotator.
+
+\paragraph{Future work.} Structure-aware and zoomed reading (above); end-to-end checking of real papers, extracting
+claims from the text with a language model and testing on the PRISMM-Bench cases; scatter and multi-panel charts;
+charts from other fields; and a direct measurement of how often chart and table disagree in arXiv sources.
+
+\section{Conclusion}
+
+Checking a chart against its paper needs reading the chart well, and reading is where open models fail on scientific
+charts. With a benchmark whose ground truth comes from \LaTeX{} source, two LoRA stages and inference-time changes,
+a 4B model that runs locally in 5\,GB reads 26 points better than its base, better than larger and chart-specific
+open models, and turns its own doubt into fewer false alarms. The diagnosis shows that what remains is mostly
+structural, systematic, and shared with frontier models, which points to changing how charts are read.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Reproducibility}\label{app:repro}
+
+The repository's README lists one command per result. Every reading used in this report is stored, so all scores,
+the oracle, the error anatomy and the abstention curves can be recomputed on a laptop:
+\texttt{frontier\_eval/} holds the 200 test and 100 validation charts (images, tables, v1 and v2 checks) and the
+readings of our model, the base models and Claude; \texttt{docs/results/} holds one document and the result files
+per experiment. Data building, training (\texttt{train\_lora.py}) and reading (\texttt{run\_reader.py}) need a
+24\,GB GPU; we used an RTX 4090 on the UBELIX cluster of the University of Bern. Unit tests:
+\texttt{python -m pytest tests}.
+
+\end{document}

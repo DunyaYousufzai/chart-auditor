@@ -1,32 +1,234 @@
-# Cross-Modal Scientific Data Auditor
+# Chart Auditor: reading scientific charts and checking them against the paper
 
-A small open-model tool that reads numbers from bar and line charts
-and checks them against the table in the same paper.
+A small, local, open model that **reads the numbers in bar and line charts from scientific papers and
+checks them against the rest of the paper**: a table with the same data, or a sentence in the text
+("A is above B for every x", "accuracy peaks at x = 10").
 
-Course project: Generative AI (University of Neuchatel, Autumn 2026).
-## Team members
-Dunya | Adriana | Bill
+Course project, Generative AI, University of Neuchâtel, autumn 2026. Team: Dunya, Adriana, Bill.
 
-## Quick start (CPU, any computer)
+**Report:** [`report/report.pdf`](report/report.pdf) · **Slides:** [`report/slides.pdf`](report/slides.pdf)
 
-    docker build -t chart-auditor:dev .
-    docker run --rm -v "$(pwd)/outputs:/app/outputs" chart-auditor:dev python src/make_chart.py
+## What is in this project
 
-## Pilot pipeline (branch `bill-base`)
+1. **Is the problem real?** We labelled the real errors of PRISMM-Bench (384 inconsistencies flagged by
+   reviewers) and SPOT (91 errata and retractions): 13 % of the reviewer-flagged inconsistencies need
+   reading a chart; an exact chart-vs-table cell mismatch is only ~1 %, most are text claims that the chart
+   contradicts. So we check both tables and text claims.
+   [`docs/results/PROBLEM_VALIDATION.md`](docs/results/PROBLEM_VALIDATION.md)
+2. **A benchmark with exact ground truth:** 2,405 real pgfplots charts from DaTikZ whose numbers are
+   written in the LaTeX source (test and validation: arXiv papers; training also TeX.StackExchange),
+   re-rendered at 1260 px, split by paper. Benchmark v2 adds error kinds seen
+   in real errata (rank flips, stale tables, duplicated series) and true/false text claims:
+   22,852 checks on the 987 test charts.
+3. **The model:** Qwen3-VL-4B with a two-stage LoRA (web charts, then paper charts at high resolution),
+   9 readings per chart combined by the median, a rule-based checker (label alignment, unit scale,
+   tolerance picked on validation), FP8 / 4-bit quantization, and abstention on the most doubtful checks.
+4. **Diagnosis:** an oracle shows that 96 % of the system's errors come from reading, not from the checker;
+   an error anatomy shows *how* readers fail (structure, precision, coverage), for all models including
+   Claude Opus 5.5.
 
-    python3 -m venv .venv && source .venv/bin/activate
-    pip install -r requirements.txt
-    python src/generate_dataset.py --out data/synthetic_v2          # charts + true tables + paper tables
-    python src/chartqa_pairs.py --split test --limit 500             # real charts, perturbed tables
-    python src/run_reader.py --reader simulated --manifest data/synthetic_v2/val/manifest.jsonl \
-        --n 5 --out outputs/readings/sim_val.jsonl                    # no GPU needed
-    python src/evaluate.py --manifest data/synthetic_v2/val/manifest.jsonl \
-        --readings outputs/readings/sim_val.jsonl
-    python -m pytest tests
+## Main results
 
-Real readers (DePlot, Qwen3-VL) run on a GPU: see `slurm/README.md` (UBELIX).
-Plan and design notes: `docs/PLAN_PILOTO.md`.
+All on the DaTikZ test set (real arXiv charts). "Cells ±5 %" = share of the chart's true values read
+within 5 %. "Balanced" = mean of (share of correct items accepted) and (mean share of each error kind caught).
 
-## Project status
+### Readers (987 test charts; Claude on the 200-chart subset in `frontier_eval/`)
 
-Work in progress.
+| Reader | Size / where | Cells ±5 % | v2 table: balanced | v2 claims: balanced |
+|---|---|---|---|---|
+| Oracle (true data) | — | 100 % | 0.984 | 1.000 |
+| Claude Opus 5.5 (API, 1 reading, 200 charts) | API, ≈ $0.012 / chart | 83.5 % | 0.825 | 0.904 |
+| **Qwen3-VL-4B + our LoRA (9 readings)** | 4B, local, 5 GB in FP8 | **69.0 %** | **0.682** | **0.788** |
+| Qwen3-VL-8B (FP8) | 8B, local | 59.8 % | 0.620 | 0.727 |
+| Qwen3-VL-4B | 4B, local | 51.9 % | 0.571 | 0.675 |
+| DePlot | 0.3B | 44.3 % | 0.522 | 0.502 |
+| Qwen3-VL-2B | 2B | 40.7 % | 0.498 | 0.597 |
+| ChartGemma | 3B | 31.9 % | 0.400 | 0.388 |
+| UniChart | 0.3B | 24.5 % | 0.338 | 0.298 |
+
+On the same 200 charts with one reading each, our model reads 67.9 % of cells (Claude 83.5 %).
+
+### Gains step by step
+
+Same 987 test charts and scripts for every step ([`GAINS.md`](docs/results/GAINS.md)):
+
+| Step | Kind | Cells ±5 % | v2 table balanced | Table false alarms | v2 claims balanced | Weights |
+|---|---|---|---|---|---|---|
+| Qwen3-VL-4B, DaTikZ images (420 px) | baseline | 43.6 % | 0.507 | 76 % | 0.626 | 8.5 GB |
+| + LoRA stage 1 (synthetic + web charts) | adaptation | 51.6 % | 0.547 | 66 % | 0.640 | 8.5 GB |
+| + LoRA stage 2 (paper charts) | adaptation | 59.6 % | 0.618 | 63 % | 0.736 | 8.5 GB |
+| + re-render charts at 1260 px | inference | 68.9 % | 0.675 | 51 % | 0.793 | 8.5 GB |
+| + stage 2 retrained at 1260 px (**our model**) | adaptation | **69.0 %** | **0.682** | **49 %** | **0.788** | 8.5 GB |
+| + FP8 weights | inference | 69.6 % | 0.683 | 49 % | 0.790 | **5.0 GB** |
+| + abstain on the 20 % most doubtful checks | inference | — | 0.711* | 41 %* | 0.834* | 5.0 GB |
+
+\* on the checks still answered ([`ABSTAIN.md`](docs/results/ABSTAIN.md)).
+
+## Repository layout
+
+| Path | What |
+|---|---|
+| `src/` | all code (data, readers, training, checker, evaluation, analyses, figures) |
+| `src/readers/` | chart readers: Qwen3-VL (vLLM / transformers), DePlot, UniChart, ChartGemma, Claude / GPT / Gemini APIs |
+| `tests/` | unit tests of the plain-Python parts (`python -m pytest tests`) |
+| `frontier_eval/` | **self-contained evaluation package**: 200 test + 100 val charts with images, tables, v1/v2 checks, and all readings (ours and Claude's). Reproduces every number without a GPU |
+| `docs/results/` | one document per experiment, with the result JSONs next to it |
+| `docs/figures/` | figures (PNG + PDF) |
+| `report/` | LaTeX report and slides |
+| `slurm/` | job scripts for the UBELIX cluster |
+| `backend/`, `frontend/` | demo web app (FastAPI + React) |
+
+## Setup
+
+CPU only (evaluation, analyses, figures, tests):
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+```
+
+```bash
+pip install -r requirements.txt
+```
+
+GPU (reading with Qwen3-VL, LoRA training): `pip install -r requirements-gpu.txt` on a machine with a
+24 GB GPU (we used an RTX 4090 on UBELIX, see [`slurm/README.md`](slurm/README.md)). API readers:
+`pip install anthropic openai google-genai` and the key in `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` /
+`GEMINI_API_KEY`.
+
+Run every command from the repository root; the scripts import from `src/`, so either
+`cd src` or set `PYTHONPATH=src`.
+
+## Reproduce
+
+### A. Without a GPU, in minutes (the 200-chart package)
+
+All readings are stored in `frontier_eval/readings/`, so the scores, the error anatomy and the
+comparison with Claude can be recomputed on a laptop:
+
+```bash
+export PYTHONPATH=src F=frontier_eval/data R=frontier_eval/readings
+```
+
+```bash
+python src/evaluate.py --manifest $F/test_hr/manifest.jsonl --readings $R/qwen4b_lora_ours_test.jsonl --val-manifest $F/val_hr/manifest.jsonl --val-readings $R/qwen4b_lora_ours_val.jsonl
+```
+
+```bash
+python src/evaluate_v2.py --manifest $F/test_v2/manifest.jsonl --readings $R/claude-opus-5-5_test.jsonl --val-manifest $F/val_v2/manifest.jsonl --val-readings $R/claude-opus-5-5_val.jsonl
+```
+
+```bash
+python src/reading_errors.py --manifest $F/test_hr/manifest.jsonl --readings $R/claude-opus-5-5_test.jsonl
+```
+
+```bash
+python src/abstain.py --manifest $F/test_v2/manifest.jsonl --readings $R/qwen4b_lora_ours_test.jsonl --val-manifest $F/val_v2/manifest.jsonl --val-readings $R/qwen4b_lora_ours_val.jsonl
+```
+
+```bash
+python src/oracle.py --manifest $F/test_hr/manifest.jsonl --val-manifest $F/val_hr/manifest.jsonl --readings $R/qwen4b_lora_ours_test.jsonl --val-readings $R/qwen4b_lora_ours_val.jsonl
+```
+
+Replace the readings file to score another model (`qwen4b_base`, `qwen8b_base_fp8`, `claude-opus-5-5`);
+`--n-use 1` uses a single reading. Running a frontier model yourself: [`frontier_eval/README.md`](frontier_eval/README.md).
+
+### B. Full pipeline (GPU)
+
+**1. Data.** Synthetic charts, ChartQA pairs and the DaTikZ paper charts (download DaTikZ-v3 parquet files
+from Hugging Face `nllg/datikz-v3` into `data/datikz_raw/`):
+
+```bash
+python src/generate_dataset.py --out data/synthetic_v2
+```
+
+```bash
+python src/chartqa_pairs.py --split train --limit 8000
+```
+
+```bash
+python src/datikz_pgf.py --origin arxiv --out data/datikz_pgf/figs
+```
+
+```bash
+python src/datikz_pgf.py --out data/datikz_pgf/figs_all
+```
+
+```bash
+python src/arxiv_pgf.py pairs --figs data/datikz_pgf/figs --out data/datikz_pgf --origin arxiv --limit 1000
+```
+
+```bash
+python src/arxiv_pgf.py pairs --figs data/datikz_pgf/figs --out data/datikz_pgf --origin arxiv --split val --skip 1000 --limit 400
+```
+
+```bash
+python src/arxiv_pgf.py pairs --figs data/datikz_pgf/figs_all --out data/datikz_pgf --split train --exclude data/datikz_pgf/test/manifest.jsonl data/datikz_pgf/val/manifest.jsonl
+```
+
+Re-render at 1260 px (needs pdflatex, pdfcrop, pdftoppm), then build benchmark v2:
+
+```bash
+python src/rerender.py --manifest data/datikz_pgf/test/manifest.jsonl --split-out test_hr --size 1260
+```
+
+(same for `val`, and for `train` with `--figs data/datikz_pgf/figs_all`)
+
+```bash
+python src/bench_v2.py --manifest data/datikz_pgf/test_hr/manifest.jsonl --out data/datikz_pgf/test_v2 --subset 200 --subset-out data/datikz_pgf/subset200_ids.txt
+```
+
+```bash
+python src/bench_v2.py --manifest data/datikz_pgf/val_hr/manifest.jsonl --out data/datikz_pgf/val_v2
+```
+
+**2. Training** (LoRA r = 16 on the language model, vision encoder frozen; ~2 h each on an RTX 4090).
+Stage 1, web and synthetic charts:
+
+```bash
+python src/train_lora.py --train data/synthetic_v2/train/manifest.jsonl data/chartqa_pairs/train/manifest.jsonl --val data/synthetic_v2/val/manifest.jsonl data/chartqa_pairs/val/manifest.jsonl --out outputs/lora/qwen4b_r16 --epochs 2 --batch 2 --grad-accum 8 --limit-val 100 --eval-every 200
+```
+
+```bash
+python src/merge_lora.py --base Qwen/Qwen3-VL-4B-Instruct --adapter outputs/lora/qwen4b_r16/adapter --out outputs/lora/qwen4b_r16/merged
+```
+
+Stage 2, paper charts at high resolution (the DaTikZ manifest three times, so paper charts weigh more):
+
+```bash
+D=data/datikz_pgf/train_hr/manifest.jsonl; python src/train_lora.py --model outputs/lora/qwen4b_r16/merged --train $D $D $D data/synthetic_v2/train/manifest.jsonl data/chartqa_pairs/train/manifest.jsonl --val data/datikz_pgf/val_hr/manifest.jsonl data/synthetic_v2/val/manifest.jsonl data/chartqa_pairs/val/manifest.jsonl --out outputs/lora/qwen4b_r16_real_hr --limit-train 1100 --epochs 2 --batch 1 --grad-accum 16 --max-side 1280 --eval-every 100
+```
+
+```bash
+python src/merge_lora.py --base outputs/lora/qwen4b_r16/merged --adapter outputs/lora/qwen4b_r16_real_hr/adapter --out outputs/lora/qwen4b_r16_real_hr/merged
+```
+
+On UBELIX the same runs go through `slurm/train_lora.sbatch` (see its header).
+
+**3. Reading** (9 readings per chart, temperature 0.7; add `--quantization fp8` for FP8):
+
+```bash
+python src/run_reader.py --reader qwen --model outputs/lora/qwen4b_r16_real_hr/merged --manifest data/datikz_pgf/test_hr/manifest.jsonl data/datikz_pgf/val_hr/manifest.jsonl --out outputs/readings/ours_test_n9.jsonl outputs/readings/ours_val_n9.jsonl --n 9 --temperature 0.7
+```
+
+Other readers: `--reader deplot | unichart | chartgemma | qwen-hf --quantization bnb4 | claude | openai | gemini`.
+
+**4. Evaluation and analyses:** the commands of section A with `data/datikz_pgf/...` manifests and
+`outputs/readings/...` files. Figures: `python src/plot_reading_errors.py`, `python src/plot_abstain.py`.
+
+## Documents
+
+| Experiment | Document |
+|---|---|
+| Is the problem real? (PRISMM-Bench, SPOT) | [`PROBLEM_VALIDATION.md`](docs/results/PROBLEM_VALIDATION.md) |
+| Real paper charts, high resolution, LoRA stages, quantization | [`REAL_PAPERS.md`](docs/results/REAL_PAPERS.md), [`LORA.md`](docs/results/LORA.md) |
+| Oracle: reading vs. checker | [`ORACLE.md`](docs/results/ORACLE.md) |
+| Open models and Claude | [`OPEN_MODELS.md`](docs/results/OPEN_MODELS.md), [`frontier_eval/`](frontier_eval/) |
+| Why reading fails | [`READING_ERRORS.md`](docs/results/READING_ERRORS.md) |
+| Abstention | [`ABSTAIN.md`](docs/results/ABSTAIN.md) |
+| Gains step by step, learning curve | [`GAINS.md`](docs/results/GAINS.md) |
+
+## Data and licences
+
+DaTikZ-v3 (Belouadi et al.), ChartQA (Masry et al.), PRISMM-Bench and SPOT (CC-BY 4.0) are used as
+published; only derived manifests, small tables and the 300 evaluation charts in `frontier_eval/` are
+stored here. Models: Qwen3-VL (Apache-2.0), DePlot (Apache-2.0), UniChart (GPL-3.0), ChartGemma (MIT).

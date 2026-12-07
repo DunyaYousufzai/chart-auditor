@@ -1,272 +1,229 @@
-# Gráficos de papers reales (11 nov 2026)
+# Real paper charts (from 11 Nov 2026)
 
-Hasta aquí todo era sintético o ChartQA (Statista/Pew), que es justo donde entrenamos el LoRA y donde
-DePlot fue ajustado. Aquí probamos fuera de distribución: gráficos pgfplots de papers de arXiv.
+Until here everything was synthetic or ChartQA (Statista/Pew), exactly where the first LoRA was trained and
+where DePlot was fine-tuned. Here we test out of distribution: pgfplots charts from arXiv papers.
 
 ## Set: DaTikZ-v3 (arXiv)
 
-[DaTikZ-v3](https://huggingface.co/datasets/nllg/datikz-v3) trae el código TikZ de figuras de arXiv junto
-con la imagen renderizada. De ahí sacamos la **tabla exacta** desde el código LaTeX
-(`src/datikz_pgf.py` + `src/arxiv_pgf.py`), sin leer nada a ojo:
+[DaTikZ-v3](https://huggingface.co/datasets/nllg/datikz-v3) holds the TikZ code of arXiv figures together
+with the rendered image. From the code we take the **exact table** (`src/datikz_pgf.py` + `src/arxiv_pgf.py`),
+without reading anything by eye:
 
-- solo pgfplots de barras o líneas, 1–4 series con la misma x, 2–15 puntos;
-- fuera: ejes log, polares/3D, colorbar, puntos fuera de los límites del eje, etiquetas de eje ocultas,
-  leyendas dibujadas fuera de la imagen (`legend to name`);
-- 2.252 gráficos válidos; **995 test** (620 líneas, 330 barras verticales, 45 horizontales) y **399 val**,
-  sin solapamiento; mitad match / mitad mismatch con las mismas perturbaciones que antes.
+- only pgfplots bar or line charts, 1–4 series with the same x, 2–15 points;
+- excluded: log axes, polar/3D, colorbars, points outside the axis limits, hidden axis labels, legends drawn
+  outside the image (`legend to name`);
+- 2,252 valid charts; **995 test** (620 lines, 330 vertical bars, 45 horizontal) and **399 val**, no paper in
+  both; half match / half mismatch with the same perturbations as before.
 
-Subset **"con nombres"** (836 test / 333 val): gráficos de una serie, o con leyenda que nombra las series.
-Los otros 159 tienen varias series sin leyenda: ni una persona sabe qué línea es cuál, así que el
-emparejamiento de series es ambiguo.
+**"Named" subset** (836 test / 333 val): single-series charts, or charts whose legend names the series. The
+other 159 have several series and no legend: not even a person knows which line is which, so pairing series
+is ambiguous.
 
-## Resultados (test)
+## Results (test)
 
-| Lector | Set | Celdas ±5 % | F1 τ ajustado | F1 adaptativo | s/gráfico |
+| Reader | Set | Cells ±5 % | F1 tuned τ | F1 adaptive | s/chart |
 |---|---|---|---|---|---|
-| Qwen3-VL-4B base (N=9) | arXiv, todo | 44.3 % | 0.745 | 0.740 | 0.36 |
-| **Qwen + LoRA** (N=9) | arXiv, todo | **52.0 %** | 0.742 | 0.723 | 0.30 |
-| DePlot (N=5) | arXiv, todo | 40.9 % | 0.740 | 0.742 | 2.81 |
-| Qwen3-VL-4B base | arXiv, con nombres | 46.0 % | 0.736 | 0.745 | |
-| **Qwen + LoRA** | arXiv, con nombres | **58.8 %** | 0.737 | 0.723 | |
-| DePlot | arXiv, con nombres | 45.4 % | 0.744 | 0.742 | |
-| *Marcar todo como mismatch* | | — | 0.667 | | |
-| *Referencia: Qwen + LoRA en ChartQA* | | *97.7 %* | *0.94* | *0.95* | |
+| Qwen3-VL-4B base (N=9) | arXiv, all | 44.3 % | 0.745 | 0.740 | 0.36 |
+| **Qwen + LoRA** (N=9) | arXiv, all | **52.0 %** | 0.742 | 0.723 | 0.30 |
+| DePlot (N=5) | arXiv, all | 40.9 % | 0.740 | 0.742 | 2.81 |
+| Qwen3-VL-4B base | arXiv, named | 46.0 % | 0.736 | 0.745 | |
+| **Qwen + LoRA** | arXiv, named | **58.8 %** | 0.737 | 0.723 | |
+| DePlot | arXiv, named | 45.4 % | 0.744 | 0.742 | |
+| *Flag everything as mismatch* | | — | 0.667 | | |
+| *Reference: Qwen + LoRA on ChartQA* | | *97.7 %* | *0.94* | *0.95* | |
 
-τ y k ajustados en val (τ = 2–5 %). JSONs: `real_json/`.
+τ and k tuned on val (τ = 2–5 %). JSONs: `real_json/`.
 
-Celdas ±5 % por tipo (todo el test, mediana de N):
+Cells ±5 % by kind (whole test set, median of N):
 
-| | Líneas (620) | Barras V (330) | Barras H (45) | Con números escritos (241) | Sin números (754) |
+| | Lines (620) | V bars (330) | H bars (45) | Numbers written (241) | No numbers (754) |
 |---|---|---|---|---|---|
 | Qwen base | 39.2 % | 52.4 % | 55.3 % | 58.5 % | 39.7 % |
 | Qwen + LoRA | 42.5 % | **69.2 %** | 57.6 % | **69.8 %** | 46.3 % |
 | DePlot | 34.3 % | 53.4 % | 38.6 % | 51.9 % | 37.3 % |
 
-## Observaciones
+## Observations
 
-1. **El salto de dominio es enorme.** El mismo LoRA que lee 97.7 % de las celdas en ChartQA lee 52 % en
-   arXiv. Los gráficos de papers son líneas densas sin números escritos, con ejes en notación científica,
-   multiplicadores (`·10⁻²`), muchas series y leyendas pequeñas.
-2. **El LoRA sigue siendo el mejor lector** (+8 puntos sobre la base, +13 en el subset con nombres, 69 % en
-   barras), aunque nunca vio un gráfico LaTeX. DePlot, que en ChartQA iba casi a la par, queda último y es
-   ~9x más lento.
-3. **La detección apenas supera a no hacer nada.** F1 ≈ 0.74 con los tres lectores, frente a 0.667 de marcar
-   todo como mismatch. El recall es alto (0.90–0.96; decimal y swap > 0.85), el problema es la precisión
-   (~0.61): la mitad de los gráficos que sí coinciden se marcan como mismatch, porque la lectura de líneas sin
-   números (interpolar píxeles) no llega a la precisión de 2–5 % que pide el comparador. Cambios del 2 % se
-   detectan solo ~55 % de las veces.
-4. **Más lectura no se traduce en mejor detección.** El LoRA lee mejor que DePlot pero tiene el mismo F1:
-   el umbral ajustado se acomoda al error de cada lector. Hace falta un salto grande de precisión, no uno
-   pequeño.
-5. **El umbral adaptativo no ayuda aquí** (con el LoRA incluso baja de 0.742 a 0.723): la dispersión entre
-   las 9 lecturas no anticipa cuándo la lectura está mal.
-6. **Construir el benchmark también fue parte del trabajo.** La primera corrida (`*_v1_*`) dio 41–49 % de
-   celdas; revisando falsas alarmas vimos que muchas eran culpa de nuestras tablas de referencia, no del
-   lector: etiquetas como `($3\%, 20\%$)` partidas en la coma, etiquetas asignadas sin mirar `xtick`, ejes con
-   etiquetas ocultas y leyendas fuera de la imagen. Con el extractor corregido (commit c1b13a3) el LoRA pasa
-   de 48.9 % a 52.0 %.
+1. **The domain gap is huge.** The same LoRA that reads 97.7 % of the cells on ChartQA reads 52 % on arXiv.
+   Paper charts are dense lines without written numbers, with scientific notation, axis multipliers
+   (`·10⁻²`), many series and small legends.
+2. **The LoRA is still the best reader** (+8 points over the base, +13 on the named subset, 69 % on bars),
+   although it never saw a LaTeX chart. DePlot, almost on par on ChartQA, comes last and is ~9× slower.
+3. **Detection barely beats doing nothing.** F1 ≈ 0.74 for all three readers, against 0.667 for flagging
+   everything. Recall is high (0.90–0.96; decimal and swap > 0.85); the problem is precision (~0.61): half
+   of the matching charts are flagged, because reading unlabelled lines (interpolating pixels) does not reach
+   the 2–5 % precision the comparison needs. 2 % changes are found only ~55 % of the time.
+4. **Better reading does not translate into better detection here.** The LoRA reads better than DePlot but has
+   the same F1: the tuned threshold adapts to each reader's error. A large jump in precision is needed.
+5. **The adaptive threshold does not help** (with the LoRA it even drops from 0.742 to 0.723).
+6. **Building the benchmark was part of the work.** The first run (`*_v1_*`) gave 41–49 % of cells; looking at
+   false alarms we found that many were caused by our reference tables, not by the reader: labels like
+   `($3\%, 20\%$)` split at the comma, labels assigned without looking at `xtick`, axes with hidden labels and
+   legends outside the image. With the fixed extractor (commit c1b13a3) the LoRA goes from 48.9 % to 52.0 %.
 
-## LoRA etapa 2: entrenado con gráficos LaTeX reales
+## LoRA stage 2: trained on real LaTeX charts
 
-Partimos del LoRA anterior (ya fusionado) y entrenamos un segundo LoRA r=16 con **1.047 gráficos pgfplots**
-de DaTikZ (arXiv + tex.stackexchange) ×3, más 1.100 sintéticos y 1.100 de ChartQA para no olvidar.
-**Ningún paper de test o val aparece en el entrenamiento** (se excluye el paper entero, no solo la figura:
-`arxiv_pgf.py pairs --exclude`). 668 pasos, lote efectivo 16, lr 1e-4, RTX 4090, 1 h 05 min, 13.9 GB.
-Pérdida val en papers 0.79 → 0.57; en ChartQA no sube (0.02–0.06). Log y config: `real_json/train_*`.
+Starting from the previous (merged) LoRA we train a second r = 16 LoRA on **1,047 pgfplots charts** from
+DaTikZ (arXiv + tex.stackexchange) ×3, plus 1,100 synthetic and 1,100 ChartQA charts to avoid forgetting.
+**No test or val paper appears in training** (the whole paper is excluded, not only the figure:
+`arxiv_pgf.py pairs --exclude`). 668 steps, effective batch 16, lr 1e-4, RTX 4090, 1 h 05 min, 13.9 GB.
+Validation loss on papers 0.79 → 0.57; on ChartQA it does not rise (0.02–0.06). Log and config:
+`real_json/train_*`.
 
-| Lector | Set | Celdas ±5 % | F1 τ ajustado | F1 adaptativo |
+| Reader | Set | Cells ±5 % | F1 tuned τ | F1 adaptive |
 |---|---|---|---|---|
-| Qwen + LoRA | arXiv, todo | 52.0 % | 0.742 | 0.723 |
-| **Qwen + LoRA + papers** | arXiv, todo | **60.6 %** | **0.747** | 0.738 |
-| Qwen + LoRA | arXiv, con nombres | 58.8 % | 0.737 | 0.723 |
-| **Qwen + LoRA + papers** | arXiv, con nombres | **62.9 %** | 0.745 | 0.737 |
+| Qwen + LoRA | arXiv, all | 52.0 % | 0.742 | 0.723 |
+| **Qwen + LoRA + papers** | arXiv, all | **60.6 %** | **0.747** | 0.738 |
+| Qwen + LoRA | arXiv, named | 58.8 % | 0.737 | 0.723 |
+| **Qwen + LoRA + papers** | arXiv, named | **62.9 %** | 0.745 | 0.737 |
 | Qwen + LoRA | ChartQA | 97.7 % | 0.94 | 0.95 |
 | **Qwen + LoRA + papers** | ChartQA | 97.6 % | 0.941 | 0.951 |
 
-Por tipo: barras verticales 69 % → **74 %**, líneas 43 % → **53 %**, con números escritos 70 % → **80 %**.
+By kind: vertical bars 69 % → **74 %**, lines 43 % → **53 %**, numbers written 70 % → **80 %**.
 
-7. **Entrenar con el estilo de los papers sí mejora la lectura** (+8.6 puntos, +10 en líneas) **sin olvidar
-   ChartQA** (97.6 %, F1 0.95). La lectura en papers pasa de 44 % (base) a 61 % en dos etapas de LoRA.
-8. **Pero la detección no se mueve** (F1 0.742 → 0.747). La mitad de los gráficos correctos se siguen
-   marcando como mismatch (56 %). El motivo es estructural: el veredicto del gráfico dice mismatch si
-   *cualquier* celda se pasa del umbral, y un gráfico de papers tiene 10–40 celdas. Con 60 % de celdas
-   dentro del ±5 %, casi todos los gráficos tienen alguna celda fuera aunque coincidan con la tabla. Para
-   bajar las falsas alarmas haría falta ~99 % por celda, o una regla de decisión distinta.
+7. **Training on the papers' style does improve reading** (+8.6 points, +10 on lines) **without forgetting
+   ChartQA** (97.6 %, F1 0.95). Reading on papers goes from 44 % (base) to 61 % in two LoRA stages.
+8. **But detection does not move** (F1 0.742 → 0.747). Half of the matching charts are still flagged (56 %).
+   The reason is structural: a chart is flagged if *any* cell exceeds the tolerance, and a paper chart has
+   10–40 cells. With 60 % of the cells within ±5 %, almost every chart has some cell outside even when it
+   matches the table.
 
-## Regla relativa (resultado negativo) y de dónde vienen las falsas alarmas
+## Relative rule (negative result) and where false alarms come from
 
-**Idea probada:** marcar una celda solo si su error sobresale frente al error típico de ese gráfico
-(`rel` × mediana de los errores), opcionalmente tras una calibración robusta chart ≈ a·tabla + b
-(Theil-Sen) para absorber un eje mal leído (`checker.compare(rel=..., calibrate=...)`, ajustado en val).
+**Idea tested:** flag a cell only if its error stands out against the typical error of that chart
+(`rel` × median error), optionally after a robust calibration chart ≈ a·table + b (Theil-Sen) to absorb a
+misread axis (`checker.compare(rel=..., calibrate=...)`, tuned on val).
 
-**No funciona.** En papers baja el F1 en los cuatro lectores (LoRA + papers: 0.753 → 0.719); en ChartQA y
-sintéticos queda igual o algo peor (salvo DePlot en sintéticos vistos, +0.02). Queda como opción apagada.
+**It does not work.** On papers it lowers F1 for all four readers (LoRA + papers: 0.753 → 0.719); on ChartQA
+and synthetic charts it stays the same or slightly worse. It remains as an option, off by default.
 
-**Por qué:** la suposición era que el error de lectura es ruido parejo. Midiendo en los gráficos que sí
-coinciden (LoRA + papers, test):
+**Why:** the assumption was that reading error is even noise. Measured on the matching charts (LoRA +
+papers, test):
 
-| | Gráficos correctos | Gráficos alterados |
+| | Matching charts | Altered charts |
 |---|---|---|
-| Con alguna celda > 5 % | 59 % | 91 % |
-| Celdas fuera, cuando hay | 5 de 14 | 3 de 11 |
-| Error típico (mediana) | 1.0 % | 1.7 % |
-| Error máximo (mediana) | 9.9 % | 59.7 % |
+| With some cell > 5 % | 59 % | 91 % |
+| Cells outside, when there are some | 5 of 14 | 3 of 11 |
+| Typical error (median) | 1.0 % | 1.7 % |
+| Largest error (median) | 9.9 % | 59.7 % |
 
-La lectura es muy precisa en la mayoría de las celdas, pero cuando falla en un gráfico correcto falla en
-**varias celdas a la vez y por mucho** (58 % de las falsas alarmas tienen alguna celda > 30 %). Ese patrón
-no se distingue de una tabla alterada mirando solo errores. Variante "si hay muchas celdas fuera, decir *no
-sé*": baja las falsas alarmas de 51 % a 20 % en val, pero a costa de responder *no sé* en 39 % de los
-gráficos; tampoco sube el F1.
+Reading is very precise on most cells, but when it fails on a matching chart it fails on **several cells at
+once and by a lot** (58 % of the false alarms have some cell > 30 %). This pattern cannot be told apart from
+an altered table by looking at errors alone.
 
-Desglose de las 267 falsas alarmas: 79 % en gráficos de varias series, 71 % en líneas; cambiar el orden de
-las series solo arregla 1, así que el lector no confunde colores de la leyenda.
+**Bug found on the way (commit 9a8ebe6):** in 20 % of the false alarms the checker paired different numeric
+labels: `norm()` removed the dot, so "1.5" equalled "15", and fuzzy matching paired "0.5" with "5". Numeric
+labels now only match the same number, never by order. Everything was re-scored (`checker_v3_json/`):
+synthetic and ChartQA do not change (±0.01), papers rise a little (LoRA + papers 0.747 → **0.753**).
 
-**Bug encontrado en el camino (commit 9a8ebe6):** en el 20 % de las falsas alarmas el comparador
-emparejaba etiquetas numéricas distintas: `norm()` borra el punto, así que "1.5" era igual a "15", y la
-coincidencia aproximada juntaba "0.5" con "5". En ChartQA casi no pasa (las etiquetas son categorías y
-años); en papers, con ejes 0.1, 0.5, 1e-3, mucho. Ahora las etiquetas numéricas solo se emparejan si son el
-mismo número, y nunca por orden. Todo se re-evaluó (`checker_v3_json/`): sintético y ChartQA no cambian
-(±0.01), papers sube un poco (LoRA + papers 0.747 → **0.753**) y más gráficos pasan a *no sé* (5 % → 9 %)
-porque ya no se comparan celdas mal emparejadas.
+## Manual review of the false alarms
 
-## Revisión a ojo de las falsas alarmas
+12 random false alarms of LoRA + papers (image, true table and reading side by side):
 
-12 falsas alarmas al azar del LoRA + papers (imagen, tabla real y lectura, lado a lado):
-
-| Tipo | Casos | Ejemplo |
+| Kind | Cases | Example |
 |---|---|---|
-| Tolerancia demasiado estricta: el lector acierta a 1–2 px, pero el valor es chico frente al eje | 5 | 1.7 vs 1.29 en un eje 0–60 (0.7 % del eje, 32 % del valor); lecturas redondeadas a enteros en un eje 20–60 |
-| Error real del lector | 6 | números escritos sobre las barras, chicos o rotados, mal leídos o cambiados de serie; una barra chica leída como 0; dos curvas inventadas planas; puntos donde las líneas se tocan |
-| Imagen rota | 1 | etiquetas del eje encimadas ("FReent Own") |
+| Tolerance too strict: the reader is right within 1–2 px, but the value is small against the axis | 5 | 1.7 vs 1.29 on a 0–60 axis (0.7 % of the axis, 32 % of the value) |
+| Real reader error | 6 | small or rotated numbers on bars misread or swapped between series; a small bar read as 0; two invented flat curves; points where lines touch |
+| Broken image | 1 | overlapping axis labels |
 
-Medido sobre las 246 falsas alarmas, con el peor error expresado como fracción del rango de valores del
-gráfico (≈ el eje):
+Over all 246 false alarms, with the worst error as a fraction of the chart's value range (≈ the axis):
 
-| Peor error / rango | Falsas alarmas | Detecciones correctas |
+| Worst error / range | False alarms | Correct detections |
 |---|---|---|
-| < 4 % (problema de tolerancia) | 37 (15 %) | 32 |
+| < 4 % (tolerance problem) | 37 (15 %) | 32 |
 | 4–10 % | 31 | 43 |
-| ≥ 10 % (lectura mal) | **178 (72 %)** | 363 |
+| ≥ 10 % (bad reading) | **178 (72 %)** | 363 |
 
-La muestra exageraba el problema de tolerancia: **la mayoría de las falsas alarmas son lecturas muy
-erróneas** (≥ 10 % del eje), no umbrales mal puestos. Medir el error contra el rango del eje quitaría
-~37 falsas alarmas pero también ~32 detecciones, así que no compensa. El cuello de botella es el lector.
-Dos pistas concretas: las imágenes son de 420 px (texto de 5–6 px de alto) y los errores grandes se
-concentran en números escritos chicos/rotados y en líneas que se tocan.
+**Most false alarms are very wrong readings** (≥ 10 % of the axis), not badly set thresholds. The bottleneck
+is the reader. Two concrete leads: the images are 420 px (text 5–6 px high), and large errors concentrate on
+small or rotated written numbers and on lines that touch.
 
-## Alta resolución: los mismos gráficos recompilados a 1260 px
+## High resolution: the same charts re-compiled at 1260 px
 
-Recompilamos el código TikZ de cada gráfico (`src/rerender.py`, `slurm/rerender.sbatch`: pdflatex sin
-shell-escape, clase `standalone`, recorte y rasterizado con el lado mayor = 1260 px). Compilan 987 de 995
-gráficos de test y 389 de 399 de val. De paso: DaTikZ **estira todo a un cuadrado de 420×420**; la versión
-nueva conserva la proporción real. Comparamos sobre exactamente los 987 gráficos y las mismas tablas
-(umbral elegido en val, como siempre); lo único que cambia es la imagen.
+We re-compile each chart's TikZ code (`src/rerender.py`, `slurm/rerender.sbatch`: pdflatex without
+shell-escape, `standalone` class, cropped and rasterised with the longest side = 1260 px). 987 of 995 test
+charts and 389 of 399 val charts compile. DaTikZ also **stretches everything to a 420×420 square**; the new
+version keeps the real aspect ratio. Same 987 charts and tables; only the image changes.
 
-| Lector | Imagen | Celdas ±5 % | Error rel. | P | R | F1 | Falsa alarma en match | Not sure |
+| Reader | Image | Cells ±5 % | Rel. error | P | R | F1 | False alarm on match | Not sure |
 |---|---|---|---|---|---|---|---|---|
 | Qwen3-VL-4B base | 420 px | 43.7 % | 0.457 | 0.625 | 0.923 | 0.745 | 49.4 % | 22.8 % |
 | Qwen3-VL-4B base | 1260 px | 51.9 % | 0.388 | 0.641 | 0.947 | 0.764 | 49.2 % | 18.3 % |
 | LoRA + papers | 420 px | 59.4 % | 0.304 | 0.640 | 0.914 | 0.753 | 52.1 % | 9.1 % |
 | LoRA + papers | 1260 px | **68.6 %** | **0.238** | **0.689** | 0.892 | **0.777** | **41.7 %** | 7.8 % |
 
-- **La resolución explica una parte grande del error**: +8.2 puntos de lectura para Qwen base y +9.2 para
-  el LoRA, sin cambiar el modelo. El LoRA se entrenó con imágenes de 420 px y aun así mejora con 1260 px.
-- **Resolución y LoRA se suman**: de 43.7 % (base, 420 px) a 68.6 % (LoRA, 1260 px).
-- **Es la primera mejora clara de detección en papers**: el F1 del LoRA sube de 0.753 a 0.777 y las falsas
-  alarmas sobre gráficos correctos bajan de 52 % a 42 %. Para Qwen base sube el F1 (0.745 → 0.764) por
-  recall y menos "not sure", pero las falsas alarmas siguen en ~49 %: leer mejor no alcanza si la lectura
-  todavía falla en algunas celdas de casi todos los gráficos.
-- Costo: ~0.6 s por gráfico con N = 9 (frente a ~0.4 s a 420 px).
+- **Resolution explains a large part of the error**: +8.2 points of reading for the base and +9.2 for the
+  LoRA, without changing the model.
+- **Resolution and LoRA add up**: from 43.7 % (base, 420 px) to 68.6 % (LoRA, 1260 px).
+- **First clear detection gain on papers**: the LoRA's F1 rises from 0.753 to 0.777 and false alarms on
+  matching charts fall from 52 % to 42 %.
+- Cost: ~0.6 s per chart with N = 9 (vs. ~0.4 s at 420 px).
 
-### LoRA etapa 2 re-entrenado con imágenes en alta resolución
+### Stage-2 LoRA retrained on high-resolution images
 
-Recompilamos también el set de entrenamiento (1.029 de 1.047 gráficos compilan) y re-entrenamos la etapa 2
-igual que antes (misma base, misma mezcla papers ×3 + sintéticos + ChartQA, mismos hiperparámetros),
-cambiando solo las imágenes y `--max-side 1280` (antes 1024, que habría achicado las imágenes nuevas);
-batch 1 × grad-accum 16 = mismo batch efectivo. 1 h 48 min en una GPU. Pérdida val en papers: mejor 0.481
-(antes 0.507), en ambos casos en el paso 200; después sobreajusta y se guarda el mejor punto.
-Log y config: `hires_json/train_qwen4b_r16_real_hr_*`.
+The training set is re-compiled too (1,029 of 1,047 charts compile) and stage 2 retrained the same way (same
+base, same mix, same hyper-parameters), changing only the images and `--max-side 1280`; batch 1 × grad-accum 16
+= same effective batch. 1 h 48 min on one GPU. Best validation loss on papers: 0.481 (before 0.507).
+Log and config: `hires_json/train_qwen4b_r16_real_hr_*`.
 
-Mismos 987 gráficos de test, todos a 1260 px:
-
-| LoRA etapa 2 entrenado con | Celdas ±5 % | F1 (umbral de val) | P / R / F1 con umbral 5 % | Falsa alarma en match (5 %) | Recall cambios de 2 % |
+| Stage-2 LoRA trained on | Cells ±5 % | F1 (val threshold) | P / R / F1 at 5 % | False alarm on match (5 %) | Recall of 2 % changes |
 |---|---|---|---|---|---|
-| imágenes de 420 px | 68.6 % | 0.777 | 0.689 / 0.892 / 0.777 | 41.7 % | 50 % |
-| imágenes de 1260 px | 68.7 % | **0.790** | 0.700 / 0.888 / 0.783 | **38.9 %** | **80 %** |
+| 420 px images | 68.6 % | 0.777 | 0.689 / 0.892 / 0.777 | 41.7 % | 50 % |
+| 1260 px images | 68.7 % | **0.790** | 0.700 / 0.888 / 0.783 | **38.9 %** | **80 %** |
 
-- **La lectura no mejora**: la ganancia venía de la imagen de entrada y el LoRA anterior ya la aprovechaba.
-- **La detección mejora un poco**: F1 0.777 → 0.790 (el umbral elegido en val baja a 2 %, más recall) y
-  detecta mucho mejor los cambios chicos. Es una diferencia pequeña; no medimos su significancia.
-- **Sin olvido**: en ChartQA lee 97.6 % de celdas y F1 0.941, igual que el LoRA anterior.
-- Resumen del camino en papers: Qwen base a 420 px F1 0.745 → LoRA etapa 2 en alta resolución 0.790.
+- **Reading does not improve**: the gain came from the input image, which the previous LoRA already used.
+- **Detection improves a little**: F1 0.777 → 0.790 and much better recall of small changes.
+- **No forgetting**: 97.6 % of cells and F1 0.941 on ChartQA.
 
-## Cuantización FP8
+## FP8 quantization
 
-El mejor modelo (LoRA etapa 2 en alta resolución) cuantizado al vuelo a FP8 con vLLM (`--quantization fp8`,
-pesos en 8 bits), misma GPU (RTX 4090), mismos gráficos y mismo N = 9. Umbral elegido en val, como siempre.
+The best model quantized on the fly to FP8 with vLLM (`--quantization fp8`), same GPU, same charts, N = 9.
 
-| Modelo | Pesos en GPU | Papers: celdas ±5 % | Papers: F1 | ChartQA: celdas ±5 % | ChartQA: F1 | s/gráfico (papers / ChartQA) |
+| Model | Weights on GPU | Papers: cells ±5 % | Papers: F1 | ChartQA: cells ±5 % | ChartQA: F1 | s/chart (papers / ChartQA) |
 |---|---|---|---|---|---|---|
-| bf16 (16 bits) | 8.53 GB | 68.7 % | 0.790 | 97.6 % | 0.941 | 0.63 / 0.29 |
-| **FP8 (8 bits)** | **4.98 GB** | 69.4 % | 0.788 | 97.5 % | 0.938 | 0.61 / 0.25 |
+| bf16 | 8.53 GB | 68.7 % | 0.790 | 97.6 % | 0.941 | 0.63 / 0.29 |
+| **FP8** | **4.98 GB** | 69.4 % | 0.788 | 97.5 % | 0.938 | 0.61 / 0.25 |
 
-- **FP8 no pierde nada medible**: lectura y F1 quedan dentro de ±0.01 en los dos sets, con 42 % menos
-  memoria para los pesos y un poco más rápido. Con umbral fijo de 5 % las falsas alarmas en papers quedan
-  igual (40 % frente a 39 %).
-- La memoria total de la GPU casi no cambia (~20 GB) porque vLLM reserva el resto para la caché; lo que
-  baja es lo que ocupa el modelo, que es lo que decide en qué GPU cabe.
-- La versión de vLLM del contenedor (0.32) ya no tiene `bitsandbytes`; los métodos de 4 bits que quedan
-  (AWQ, GPTQ) necesitan un checkpoint cuantizado de antemano con datos de calibración. Por eso 4 bits va
-  por transformers (abajo).
-- Resultados: `quant_json/`.
+- **FP8 loses nothing measurable**: reading and F1 within ±0.01 on both sets, with 42 % less weight memory.
+- Total GPU memory barely changes (~20 GB) because vLLM reserves the rest for its cache; what shrinks is the
+  model, which decides which GPU it fits on.
+- vLLM 0.32 has no `bitsandbytes`; the remaining 4-bit methods (AWQ, GPTQ) need a calibrated checkpoint, so
+  4-bit goes through transformers.
 
-### 4 bits (NF4, bitsandbytes, con transformers)
+### 4-bit (NF4, bitsandbytes, transformers)
 
-Mismo modelo cuantizado al cargar a 4 bits NF4 (`QwenHFReader(quantization="bnb4")`). Como transformers
-es más lento que vLLM, la referencia justa es el mismo modelo en bf16 **también con transformers**.
-Mismos 987 gráficos de papers, N = 9, RTX 4090.
+Same model quantized to 4-bit NF4 at load time (`QwenHFReader(quantization="bnb4")`). The fair reference is
+the same model in bf16 **also with transformers**. Same 987 charts, N = 9.
 
-| Modelo (transformers) | Pesos | Memoria GPU pico | Papers: celdas ±5 % | Papers: F1 (umbral de val) | Papers: F1 (umbral fijo 5 %) | s/gráfico |
+| Model (transformers) | Weights | Peak GPU memory | Papers: cells ±5 % | Papers: F1 (val threshold) | Papers: F1 (5 %) | s/chart |
 |---|---|---|---|---|---|---|
 | bf16 | 8.27 GiB | 14.4 GB | 68.0 % | 0.790 | 0.784 | 5.2 |
-| **NF4 (4 bits)** | **2.62 GiB** | **9.0 GB** | 65.4 % | 0.765 | 0.765 | 6.9 |
+| **NF4** | **2.62 GiB** | **9.0 GB** | 65.4 % | 0.765 | 0.765 | 6.9 |
 
-- **4 bits sí cuesta algo**: −2.6 puntos de lectura y −0.02 de F1, a cambio de pesos 3× más chicos.
-  Con FP8 no se perdía nada, así que **FP8 es el punto dulce**; 4 bits sirve si la GPU tiene ~10 GB.
-- Es más lento (6.9 frente a 5.2 s/gráfico): bitsandbytes descomprime los pesos en cada paso.
-- En ChartQA la lectura casi no cambia (97.2 % frente a 97.6 % en bf16 con vLLM).
-
-## Qué sigue (ideas)
-
-- **Más datos de papers**: con 1.047 gráficos el LoRA ya sube 8.6 puntos; DaTikZ tiene más figuras TikZ
-  que se podrían recompilar con variaciones de estilo.
-- **Lectura agéntica**: leer primero los ticks y el multiplicador del eje, recortar/ampliar cada serie y
-  convertir píxeles a valores; el modelo decide qué zona mirar.
-- **Tolerancia según lo que el gráfico permite**: un valor escrito sobre la barra se puede verificar al
-  0.1 %; un punto de una línea sin número, como mucho al ~5 % del rango del eje.
-
-## PRISMM-Bench: errores reales señalados por revisores
-
-[PRISMM-Bench](https://huggingface.co/datasets/daluggas/PRISMM-Bench) recoge 384 inconsistencias reales
-que revisores encontraron en papers de OpenReview. 10 son figura-tabla y **solo 3 son numéricas**
-(`src/prismm_cases.py`: `8TyGCAuCGd_0`, `yEnJvc7ogD_1`, `CfXRcN4iUw_0`). Ninguna es "la celda X vale
-distinto en el gráfico y en la tabla": son afirmaciones derivadas (el máximo de una curva frente a una
-celda, un orden entre métodos, un gráfico de varios paneles). Quedan como caso de estudio: muestran que los
-errores reales piden razonar sobre lo leído, que es el argumento para un enfoque con agente.
+- **4-bit costs something**: −2.6 points of reading and −0.02 F1, for 3× smaller weights. **FP8 is the sweet
+  spot**; 4-bit fits a ~10 GB GPU.
+- It is slower (6.9 vs. 5.2 s/chart): bitsandbytes de-quantizes the weights at every step.
+- On ChartQA reading barely changes (97.2 % vs. 97.6 %).
 
 ## CharXiv
 
-CharXiv tiene gráficos reales de arXiv, pero solo preguntas y respuestas, sin la tabla de datos, así que no
-sirve para medir lectura celda a celda ni para verificar contra una tabla.
+CharXiv has real arXiv charts but only questions and answers, no data table, so it cannot measure reading
+cell by cell nor checking against a table.
 
-## Reproducir
+## Reproduce
 
 ```bash
 python src/datikz_pgf.py --origin arxiv
-python src/arxiv_pgf.py pairs --figs data/datikz_pgf/figs --out data/datikz_pgf --origin arxiv --limit 1000
-python src/arxiv_pgf.py pairs --figs data/datikz_pgf/figs --out data/datikz_pgf --origin arxiv --split val --skip 1000 --limit 400
-# alta resolución: sbatch --nodes=1 --partition=epyc2 --account=gratis --qos=job_gratis slurm/rerender.sbatch
-# lecturas: slurm/read.sbatch (ver slurm/README.md); evaluación: src/evaluate.py con --val-manifest
 ```
 
-Subset "con nombres": líneas del manifest cuya tabla tiene una sola serie o ninguna llamada `series_*`.
+```bash
+python src/arxiv_pgf.py pairs --figs data/datikz_pgf/figs --out data/datikz_pgf --origin arxiv --limit 1000
+```
+
+```bash
+python src/arxiv_pgf.py pairs --figs data/datikz_pgf/figs --out data/datikz_pgf --origin arxiv --split val --skip 1000 --limit 400
+```
+
+High resolution: `sbatch --nodes=1 --partition=epyc2 --account=gratis --qos=job_gratis slurm/rerender.sbatch`.
+Readings: `slurm/read.sbatch` (see `slurm/README.md`); evaluation: `src/evaluate.py` with `--val-manifest`.
+"Named" subset: manifest lines whose table has a single series or none called `series_*`.

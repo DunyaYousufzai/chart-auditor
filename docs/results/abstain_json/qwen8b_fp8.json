@@ -1,0 +1,610 @@
+{
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "readings": "outputs/readings/qwen8b_fp8_datikz_hr_test_n9.jsonl",
+  "n_checks": 22852,
+  "n_charts": 987,
+  "tau_table": 0.05,
+  "tau_claim": 0.03,
+  "curves": {
+    "votes": [
+      {
+        "check": "table",
+        "abstain": 0.0,
+        "false_alarm": 0.4481,
+        "not_passed": 0.5837,
+        "caught": 0.8245,
+        "balanced": 0.6204,
+        "n": 11060
+      },
+      {
+        "check": "table",
+        "abstain": 0.05,
+        "false_alarm": 0.4613,
+        "not_passed": 0.5889,
+        "caught": 0.838,
+        "balanced": 0.6245,
+        "n": 10507
+      },
+      {
+        "check": "table",
+        "abstain": 0.1,
+        "false_alarm": 0.4612,
+        "not_passed": 0.5814,
+        "caught": 0.848,
+        "balanced": 0.6333,
+        "n": 9954
+      },
+      {
+        "check": "table",
+        "abstain": 0.15,
+        "false_alarm": 0.4677,
+        "not_passed": 0.5878,
+        "caught": 0.8475,
+        "balanced": 0.6299,
+        "n": 9401
+      },
+      {
+        "check": "table",
+        "abstain": 0.2,
+        "false_alarm": 0.4656,
+        "not_passed": 0.5835,
+        "caught": 0.8452,
+        "balanced": 0.6308,
+        "n": 8848
+      },
+      {
+        "check": "table",
+        "abstain": 0.25,
+        "false_alarm": 0.4634,
+        "not_passed": 0.5825,
+        "caught": 0.8447,
+        "balanced": 0.6311,
+        "n": 8295
+      },
+      {
+        "check": "table",
+        "abstain": 0.3,
+        "false_alarm": 0.4649,
+        "not_passed": 0.5857,
+        "caught": 0.8436,
+        "balanced": 0.6289,
+        "n": 7742
+      },
+      {
+        "check": "table",
+        "abstain": 0.35,
+        "false_alarm": 0.4743,
+        "not_passed": 0.5876,
+        "caught": 0.8479,
+        "balanced": 0.6302,
+        "n": 7189
+      },
+      {
+        "check": "table",
+        "abstain": 0.4,
+        "false_alarm": 0.4705,
+        "not_passed": 0.5836,
+        "caught": 0.8469,
+        "balanced": 0.6316,
+        "n": 6636
+      },
+      {
+        "check": "table",
+        "abstain": 0.45,
+        "false_alarm": 0.4758,
+        "not_passed": 0.5939,
+        "caught": 0.8444,
+        "balanced": 0.6252,
+        "n": 6083
+      },
+      {
+        "check": "table",
+        "abstain": 0.5,
+        "false_alarm": 0.4833,
+        "not_passed": 0.5933,
+        "caught": 0.8564,
+        "balanced": 0.6315,
+        "n": 5530
+      },
+      {
+        "check": "claim",
+        "abstain": 0.0,
+        "false_alarm": 0.1008,
+        "not_passed": 0.312,
+        "caught": 0.7669,
+        "balanced": 0.7274,
+        "n": 11792
+      },
+      {
+        "check": "claim",
+        "abstain": 0.05,
+        "false_alarm": 0.0946,
+        "not_passed": 0.3057,
+        "caught": 0.7747,
+        "balanced": 0.7345,
+        "n": 11202
+      },
+      {
+        "check": "claim",
+        "abstain": 0.1,
+        "false_alarm": 0.0842,
+        "not_passed": 0.298,
+        "caught": 0.7799,
+        "balanced": 0.7409,
+        "n": 10613
+      },
+      {
+        "check": "claim",
+        "abstain": 0.15,
+        "false_alarm": 0.0817,
+        "not_passed": 0.2985,
+        "caught": 0.7789,
+        "balanced": 0.7402,
+        "n": 10023
+      },
+      {
+        "check": "claim",
+        "abstain": 0.2,
+        "false_alarm": 0.0808,
+        "not_passed": 0.2963,
+        "caught": 0.7814,
+        "balanced": 0.7426,
+        "n": 9434
+      },
+      {
+        "check": "claim",
+        "abstain": 0.25,
+        "false_alarm": 0.0772,
+        "not_passed": 0.2958,
+        "caught": 0.7847,
+        "balanced": 0.7444,
+        "n": 8844
+      },
+      {
+        "check": "claim",
+        "abstain": 0.3,
+        "false_alarm": 0.0773,
+        "not_passed": 0.2973,
+        "caught": 0.7837,
+        "balanced": 0.7432,
+        "n": 8254
+      },
+      {
+        "check": "claim",
+        "abstain": 0.35,
+        "false_alarm": 0.078,
+        "not_passed": 0.2953,
+        "caught": 0.7862,
+        "balanced": 0.7454,
+        "n": 7665
+      },
+      {
+        "check": "claim",
+        "abstain": 0.4,
+        "false_alarm": 0.0758,
+        "not_passed": 0.2963,
+        "caught": 0.7843,
+        "balanced": 0.744,
+        "n": 7075
+      },
+      {
+        "check": "claim",
+        "abstain": 0.45,
+        "false_alarm": 0.0768,
+        "not_passed": 0.3074,
+        "caught": 0.7742,
+        "balanced": 0.7334,
+        "n": 6486
+      },
+      {
+        "check": "claim",
+        "abstain": 0.5,
+        "false_alarm": 0.0763,
+        "not_passed": 0.3004,
+        "caught": 0.7813,
+        "balanced": 0.7405,
+        "n": 5896
+      }
+    ],
+    "spread": [
+      {
+        "check": "table",
+        "abstain": 0.0,
+        "false_alarm": 0.4481,
+        "not_passed": 0.5837,
+        "caught": 0.8245,
+        "balanced": 0.6204,
+        "n": 11060
+      },
+      {
+        "check": "table",
+        "abstain": 0.05,
+        "false_alarm": 0.4217,
+        "not_passed": 0.5645,
+        "caught": 0.8154,
+        "balanced": 0.6254,
+        "n": 10507
+      },
+      {
+        "check": "table",
+        "abstain": 0.1,
+        "false_alarm": 0.3952,
+        "not_passed": 0.5464,
+        "caught": 0.8057,
+        "balanced": 0.6297,
+        "n": 9954
+      },
+      {
+        "check": "table",
+        "abstain": 0.15,
+        "false_alarm": 0.3642,
+        "not_passed": 0.5232,
+        "caught": 0.7955,
+        "balanced": 0.6362,
+        "n": 9401
+      },
+      {
+        "check": "table",
+        "abstain": 0.2,
+        "false_alarm": 0.3349,
+        "not_passed": 0.5029,
+        "caught": 0.7833,
+        "balanced": 0.6402,
+        "n": 8848
+      },
+      {
+        "check": "table",
+        "abstain": 0.25,
+        "false_alarm": 0.2954,
+        "not_passed": 0.4731,
+        "caught": 0.7709,
+        "balanced": 0.6489,
+        "n": 8295
+      },
+      {
+        "check": "table",
+        "abstain": 0.3,
+        "false_alarm": 0.2557,
+        "not_passed": 0.4431,
+        "caught": 0.7571,
+        "balanced": 0.657,
+        "n": 7742
+      },
+      {
+        "check": "table",
+        "abstain": 0.35,
+        "false_alarm": 0.2267,
+        "not_passed": 0.4259,
+        "caught": 0.7456,
+        "balanced": 0.6599,
+        "n": 7189
+      },
+      {
+        "check": "table",
+        "abstain": 0.4,
+        "false_alarm": 0.2158,
+        "not_passed": 0.4332,
+        "caught": 0.7363,
+        "balanced": 0.6516,
+        "n": 6636
+      },
+      {
+        "check": "table",
+        "abstain": 0.45,
+        "false_alarm": 0.2354,
+        "not_passed": 0.4708,
+        "caught": 0.7327,
+        "balanced": 0.6309,
+        "n": 6083
+      },
+      {
+        "check": "table",
+        "abstain": 0.5,
+        "false_alarm": 0.245,
+        "not_passed": 0.498,
+        "caught": 0.7213,
+        "balanced": 0.6116,
+        "n": 5530
+      },
+      {
+        "check": "claim",
+        "abstain": 0.0,
+        "false_alarm": 0.1008,
+        "not_passed": 0.312,
+        "caught": 0.7669,
+        "balanced": 0.7274,
+        "n": 11792
+      },
+      {
+        "check": "claim",
+        "abstain": 0.05,
+        "false_alarm": 0.0953,
+        "not_passed": 0.3107,
+        "caught": 0.7691,
+        "balanced": 0.7292,
+        "n": 11202
+      },
+      {
+        "check": "claim",
+        "abstain": 0.1,
+        "false_alarm": 0.0904,
+        "not_passed": 0.3139,
+        "caught": 0.7647,
+        "balanced": 0.7254,
+        "n": 10613
+      },
+      {
+        "check": "claim",
+        "abstain": 0.15,
+        "false_alarm": 0.0873,
+        "not_passed": 0.3168,
+        "caught": 0.761,
+        "balanced": 0.7221,
+        "n": 10023
+      },
+      {
+        "check": "claim",
+        "abstain": 0.2,
+        "false_alarm": 0.0831,
+        "not_passed": 0.3203,
+        "caught": 0.7541,
+        "balanced": 0.7169,
+        "n": 9434
+      },
+      {
+        "check": "claim",
+        "abstain": 0.25,
+        "false_alarm": 0.0775,
+        "not_passed": 0.325,
+        "caught": 0.7433,
+        "balanced": 0.7092,
+        "n": 8844
+      },
+      {
+        "check": "claim",
+        "abstain": 0.3,
+        "false_alarm": 0.0726,
+        "not_passed": 0.3322,
+        "caught": 0.7308,
+        "balanced": 0.6993,
+        "n": 8254
+      },
+      {
+        "check": "claim",
+        "abstain": 0.35,
+        "false_alarm": 0.0691,
+        "not_passed": 0.3441,
+        "caught": 0.7134,
+        "balanced": 0.6846,
+        "n": 7665
+      },
+      {
+        "check": "claim",
+        "abstain": 0.4,
+        "false_alarm": 0.0686,
+        "not_passed": 0.3632,
+        "caught": 0.692,
+        "balanced": 0.6644,
+        "n": 7075
+      },
+      {
+        "check": "claim",
+        "abstain": 0.45,
+        "false_alarm": 0.0709,
+        "not_passed": 0.3891,
+        "caught": 0.6597,
+        "balanced": 0.6353,
+        "n": 6486
+      },
+      {
+        "check": "claim",
+        "abstain": 0.5,
+        "false_alarm": 0.0725,
+        "not_passed": 0.4171,
+        "caught": 0.6375,
+        "balanced": 0.6102,
+        "n": 5896
+      }
+    ],
+    "random": [
+      {
+        "check": "table",
+        "abstain": 0.0,
+        "false_alarm": 0.4481,
+        "not_passed": 0.5837,
+        "caught": 0.8245,
+        "balanced": 0.6204,
+        "n": 11060
+      },
+      {
+        "check": "table",
+        "abstain": 0.05,
+        "false_alarm": 0.4423,
+        "not_passed": 0.5783,
+        "caught": 0.8243,
+        "balanced": 0.623,
+        "n": 10507
+      },
+      {
+        "check": "table",
+        "abstain": 0.1,
+        "false_alarm": 0.439,
+        "not_passed": 0.5756,
+        "caught": 0.8253,
+        "balanced": 0.6249,
+        "n": 9954
+      },
+      {
+        "check": "table",
+        "abstain": 0.15,
+        "false_alarm": 0.4374,
+        "not_passed": 0.5781,
+        "caught": 0.8248,
+        "balanced": 0.6234,
+        "n": 9401
+      },
+      {
+        "check": "table",
+        "abstain": 0.2,
+        "false_alarm": 0.4378,
+        "not_passed": 0.5704,
+        "caught": 0.8235,
+        "balanced": 0.6265,
+        "n": 8848
+      },
+      {
+        "check": "table",
+        "abstain": 0.25,
+        "false_alarm": 0.4359,
+        "not_passed": 0.5666,
+        "caught": 0.8234,
+        "balanced": 0.6284,
+        "n": 8295
+      },
+      {
+        "check": "table",
+        "abstain": 0.3,
+        "false_alarm": 0.4357,
+        "not_passed": 0.5656,
+        "caught": 0.8217,
+        "balanced": 0.628,
+        "n": 7742
+      },
+      {
+        "check": "table",
+        "abstain": 0.35,
+        "false_alarm": 0.4409,
+        "not_passed": 0.5706,
+        "caught": 0.8222,
+        "balanced": 0.6258,
+        "n": 7189
+      },
+      {
+        "check": "table",
+        "abstain": 0.4,
+        "false_alarm": 0.445,
+        "not_passed": 0.577,
+        "caught": 0.8252,
+        "balanced": 0.6241,
+        "n": 6636
+      },
+      {
+        "check": "table",
+        "abstain": 0.45,
+        "false_alarm": 0.4492,
+        "not_passed": 0.58,
+        "caught": 0.826,
+        "balanced": 0.623,
+        "n": 6083
+      },
+      {
+        "check": "table",
+        "abstain": 0.5,
+        "false_alarm": 0.4442,
+        "not_passed": 0.575,
+        "caught": 0.8274,
+        "balanced": 0.6262,
+        "n": 5530
+      },
+      {
+        "check": "claim",
+        "abstain": 0.0,
+        "false_alarm": 0.1008,
+        "not_passed": 0.312,
+        "caught": 0.7669,
+        "balanced": 0.7274,
+        "n": 11792
+      },
+      {
+        "check": "claim",
+        "abstain": 0.05,
+        "false_alarm": 0.1015,
+        "not_passed": 0.3124,
+        "caught": 0.766,
+        "balanced": 0.7268,
+        "n": 11202
+      },
+      {
+        "check": "claim",
+        "abstain": 0.1,
+        "false_alarm": 0.1012,
+        "not_passed": 0.3138,
+        "caught": 0.7672,
+        "balanced": 0.7267,
+        "n": 10613
+      },
+      {
+        "check": "claim",
+        "abstain": 0.15,
+        "false_alarm": 0.104,
+        "not_passed": 0.3186,
+        "caught": 0.7664,
+        "balanced": 0.7239,
+        "n": 10023
+      },
+      {
+        "check": "claim",
+        "abstain": 0.2,
+        "false_alarm": 0.1048,
+        "not_passed": 0.3192,
+        "caught": 0.7654,
+        "balanced": 0.7231,
+        "n": 9434
+      },
+      {
+        "check": "claim",
+        "abstain": 0.25,
+        "false_alarm": 0.1049,
+        "not_passed": 0.321,
+        "caught": 0.7659,
+        "balanced": 0.7225,
+        "n": 8844
+      },
+      {
+        "check": "claim",
+        "abstain": 0.3,
+        "false_alarm": 0.1043,
+        "not_passed": 0.3223,
+        "caught": 0.7671,
+        "balanced": 0.7224,
+        "n": 8254
+      },
+      {
+        "check": "claim",
+        "abstain": 0.35,
+        "false_alarm": 0.1065,
+        "not_passed": 0.3234,
+        "caught": 0.7674,
+        "balanced": 0.722,
+        "n": 7665
+      },
+      {
+        "check": "claim",
+        "abstain": 0.4,
+        "false_alarm": 0.1069,
+        "not_passed": 0.3258,
+        "caught": 0.7679,
+        "balanced": 0.721,
+        "n": 7075
+      },
+      {
+        "check": "claim",
+        "abstain": 0.45,
+        "false_alarm": 0.1051,
+        "not_passed": 0.3274,
+        "caught": 0.7697,
+        "balanced": 0.7212,
+        "n": 6486
+      },
+      {
+        "check": "claim",
+        "abstain": 0.5,
+        "false_alarm": 0.1068,
+        "not_passed": 0.3278,
+        "caught": 0.7672,
+        "balanced": 0.7197,
+        "n": 5896
+      }
+    ]
+  }
+}
