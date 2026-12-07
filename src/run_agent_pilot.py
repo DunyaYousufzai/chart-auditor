@@ -15,20 +15,20 @@ from tables import Table, from_csv, parse_model_output
 
 
 def _table_from_manifest_row(row: dict, root: Path) -> Table:
-    """Carga la tabla de referencia ('paper_table' o 'table') desde el manifest."""
+    """Loads the reference table ('paper_table' or 'table') from the manifest."""
     for key in ("paper_table", "table", "ground_truth_table"):
         rel = row.get(key)
         if rel:
             p = root / rel
             if p.exists():
                 return from_csv(p.read_text())
-    raise KeyError(f"No encontré ruta de tabla en el registro: {list(row.keys())}")
+    raise KeyError(f"No table path found in the record: {list(row.keys())}")
 
 
 def main():
     ap = argparse.ArgumentParser(description="Prueba ChartAuditorAgent sobre un manifest real")
-    ap.add_argument("--manifest", required=True, help="Ruta a manifest.jsonl")
-    ap.add_argument("--root", default=None, help="Raíz de rutas relativas (default: manifest/../..)")
+    ap.add_argument("--manifest", required=True, help="Path to manifest.jsonl")
+    ap.add_argument("--root", default=None, help="Root of relative paths (default: manifest/../..)")
     ap.add_argument("--reader", default="simulated", choices=["deplot", "qwen", "qwen-hf", "simulated"])
     ap.add_argument("--model", default=None)
     ap.add_argument("--limit", type=int, default=15)
@@ -46,7 +46,7 @@ def main():
     reader_kw = {"model": args.model} if args.model else {}
     reader = get_reader(args.reader, **reader_kw)
 
-    # Mapea imágenes con zoom a la imagen original para que SimulatedReader encuentre su CSV
+    # Map zoomed images to the original image so that SimulatedReader finds its CSV
     zoom_to_orig = {}
     current_orig_img = None
 
@@ -124,10 +124,10 @@ def main():
             )
 
     print(
-        f"\nResumen ({len(records)} casos): "
-        f"con_zoom={zoom_count}, con_relectura={retry_count}, con_ambiguedad={ambiguous_count}"
+        f"\nSummary ({len(records)} cases): "
+        f"with_zoom={zoom_count}, with_reread={retry_count}, with_ambiguity={ambiguous_count}"
     )
-    print(f"Guardado en: {out_path}")
+    print(f"Saved to: {out_path}")
 
 
 if __name__ == "__main__":

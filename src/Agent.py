@@ -24,7 +24,7 @@ class AgentTrace:
 
 
 class ChartAuditorAgent:
-    """Orquesta inspección/zoom de imagen, normalización numérica, ensamble y comparación."""
+    """Orchestrates image inspection/zoom, number normalisation, ensembling and comparison."""
 
     def __init__(
         self,
@@ -76,7 +76,7 @@ class ChartAuditorAgent:
         trace = AgentTrace()
         active_image = image_path
 
-        # 1. Revisión inicial de resolución/contraste de la imagen
+        # 1. First check of the image resolution/contrast
         should_z, reason, _ = self.zoom_agent.should_zoom(active_image)
         if should_z:
             z_res = self.zoom_agent.zoom_image(active_image, reason=reason, tag="init_zoom")
@@ -85,7 +85,7 @@ class ChartAuditorAgent:
                 active_image = z_res.image_path
                 trace.actions.append(f"zoom_init({reason})")
 
-        # 2. Lectura inicial + normalización de notaciones/comas/unidades
+        # 2. First reading + normalisation of notations/commas/units
         raw_readings = self.read_fn(active_image, n_initial)
         norm_tables, norm_reports = self._normalize_readings(raw_readings)
         combined, spread, _ = combine(norm_tables)
@@ -95,12 +95,12 @@ class ChartAuditorAgent:
             ambiguous.extend(rep.ambiguous_cells)
         trace.ambiguous_cells_found = list(dict.fromkeys(ambiguous))
 
-        # 3. Decisión de reintento: si no se pudo combinar, hay dispersión alta o celdas ambiguas
+        # 3. Retry decision: the readings could not be combined, the spread is high, or cells are ambiguous
         high_sp = self._has_high_spread(spread, combined) if combined is not None else True
         has_amb = len(trace.ambiguous_cells_found) > 0
 
         if combined is None or high_sp or has_amb:
-            # Si aún no hicimos zoom sobre la imagen original, intentamos ampliar antes de releer
+            # If we have not zoomed on the original image yet, try enlarging it before reading again
             already_upscaled = any(zr.applied for zr in trace.zoom_results)
             if not already_upscaled:
                 retry_reason = "high_spread" if high_sp else ("ambiguous_notation" if has_amb else "empty_read")
@@ -123,7 +123,7 @@ class ChartAuditorAgent:
                     if cell not in trace.ambiguous_cells_found:
                         trace.ambiguous_cells_found.append(cell)
 
-        # 4. Normalizar tabla de referencia y comparar con tolerancia/dispersión en Python
+        # 4. Normalise the reference table and compare with tolerance/spread in Python
         paper_report = self.normalizer.normalize_table(paper_table, decimal_hint=self.decimal_hint)
         if combined is None:
             verdict = {

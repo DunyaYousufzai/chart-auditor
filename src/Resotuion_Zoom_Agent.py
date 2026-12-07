@@ -29,7 +29,7 @@ class ZoomResult:
 
 
 class ResolutionZoomAgent:
-    """Inspecciona resolución y nitidez de imágenes de gráficos y genera versiones ampliadas o recortadas."""
+    """Inspects the resolution and sharpness of chart images and makes enlarged or cropped versions."""
 
     def __init__(
         self,
@@ -140,7 +140,7 @@ class ResolutionZoomAgent:
         min_output_side: int = 900,
         tag: str = "crop",
     ) -> ZoomResult:
-        """Recorta una región en coordenadas normalizadas (x0, y0, x1, y1) en [0, 1] y la amplía."""
+        """Crops a region in normalised coordinates (x0, y0, x1, y1) in [0, 1] and enlarges it."""
         src = Path(image_path)
         info = self.inspect(image_path)
         x0, y0, x1, y1 = box_norm

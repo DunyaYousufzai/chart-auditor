@@ -11,10 +11,10 @@
 set -euo pipefail
 mkdir -p outputs/logs outputs/results
 
-# Activa tu entorno Python / conda / venv en UBELIX
+# Activate your Python / conda / venv environment on UBELIX
 # source /path/to/your/venv/bin/activate
 
-# Mantén cachés de HuggingFace / Torch en scratch para evitar llenar $HOME
+# Keep the HuggingFace / Torch caches on scratch so $HOME does not fill up
 export HF_HOME="${SCRATCH:-$HOME/.cache}/hf_cache"
 export TORCH_HOME="${SCRATCH:-$HOME/.cache}/torch_cache"
 

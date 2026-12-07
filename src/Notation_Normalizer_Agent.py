@@ -28,7 +28,7 @@ class TableNormReport:
 
 
 class NotationNormalizer:
-    """Normaliza notaciones numéricas usando el contexto de toda la tabla y registra trazas."""
+    """Normalises number notations using the context of the whole table, and records traces."""
 
     SUFFIX_MULTIPLIERS = {
         "k": 1e3,
@@ -71,16 +71,16 @@ class NotationNormalizer:
                 if val is None or isinstance(val, (int, float)):
                     continue
                 s = str(val).strip()
-                # Formato europeo claro: 1.234,56
+                # Clear European format: 1.234,56
                 if re.search(r"\d+\.\d{3},\d+", s):
                     comma_as_decimal += 2
-                # Formato anglosajón claro: 1,234.56
+                # Clear English format: 1,234.56
                 elif re.search(r"\d+,\d{3}\.\d+", s):
                     comma_as_thousands += 2
-                # Una coma seguida de 1 o 2 dígitos -> decimal muy probable (ej. 3,5 o 12,45)
+                # A comma followed by 1 or 2 digits -> very likely a decimal (e.g. 3,5 or 12,45)
                 elif re.search(r"(?<!\d)\d+,\d{1,2}(?!\d)", s):
                     comma_as_decimal += 1
-                # Una coma seguida de exactamente 3 dígitos -> puede ser miles (1,250)
+                # A comma followed by exactly 3 digits -> may be thousands (1,250)
                 elif re.search(r"(?<!\d)\d+,\d{3}(?!\d)", s):
                     comma_as_thousands += 1
 
@@ -116,11 +116,11 @@ class NotationNormalizer:
         if low in self.MISSING_TOKENS:
             return CellNormInfo(raw=s, value=None, status="missing", qualifier="na", note="missing token")
 
-        # Rangos tipo "10-12" o "10–12" (sin signo menos inicial)
+        # Ranges like "10-12" or "10–12" (no leading minus sign)
         if re.match(r"^\s*\d+(?:[.,]\d+)?\s*[–—-]\s*\d+(?:[.,]\d+)?\s*$", s):
             return CellNormInfo(raw=s, value=None, status="qualifier", qualifier="range", note="interval/range")
 
-        # Calificadores de desigualdad o aproximación: <0.01, >5, ~10, ≈20
+        # Inequality or approximation qualifiers: <0.01, >5, ~10, ≈20
         qualifier = None
         work = s.replace("\u2212", "-").replace("−", "-")
         m_qual = re.match(r"^\s*([<>≈~])\s*(.+)$", work)
@@ -129,7 +129,7 @@ class NotationNormalizer:
             qualifier = "~" if q_sym in ("~", "≈") else q_sym
             work = rest
 
-        # Sufijo explícito de magnitud (k, m, b, etc.)
+        # Explicit magnitude suffix (k, m, b, etc.)
         suffix_mult = 1.0
         m_suf = re.search(
             r"(?i)(?:^|[\s$€£])(-?\d+(?:[.,]\d+)?)\s*(k|thousand|thousands|m|million|millions|b|billion|billions)\s*%?$",
@@ -140,7 +140,7 @@ class NotationNormalizer:
             suffix_mult = self.SUFFIX_MULTIPLIERS[suf]
             work = num_part
 
-        # Intento directo con parse_number existente
+        # Direct attempt with the existing parse_number
         direct = parse_number(work)
         if direct is not None and "," not in work:
             total_mult = suffix_mult * (context_scale if suffix_mult == 1.0 else 1.0)
@@ -163,7 +163,7 @@ class NotationNormalizer:
                 note="direct" if total_mult == 1.0 else f"mult={total_mult}",
             )
 
-        # Limpieza para resolver comas/puntos
+        # Clean-up to resolve commas/dots
         cleaned = re.sub(r"[^\d,.\-eE+]", "", work)
         status_note = "comma_resolved"
         ambiguous = False
@@ -184,7 +184,7 @@ class NotationNormalizer:
                 cleaned = cleaned.replace(",", "")
                 status_note = "context_comma_thousands"
             else:
-                # Sin contexto claro: si son 3 dígitos tras la coma, es ambiguo entre miles y decimal
+                # No clear context: 3 digits after the comma is ambiguous between thousands and decimals
                 if len(parts) == 2 and len(parts[1]) == 3 and parts[0].lstrip("-").isdigit():
                     cleaned = cleaned.replace(",", "")
                     ambiguous = True
