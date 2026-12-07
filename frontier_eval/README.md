@@ -65,6 +65,7 @@ Run every command from the repository root.
 python src/run_reader.py --reader claude --model claude-opus-5-5 --effort high --manifest frontier_eval/data/test_hr/manifest.jsonl --out frontier_eval/readings/claude-opus-5-5_test.jsonl --limit 5 --batch 5
 ```
 
+
 Open the output file and check that `outputs` holds a table. The file can be resumed: ids already in it
 are skipped, failed requests are left out and retried on the next run. So after the smoke test, run the
 full command below on the same `--out` file.
