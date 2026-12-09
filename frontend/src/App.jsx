@@ -4,6 +4,9 @@ import Footer from "./components/Footer"
 import UploadBox from "./components/UploadBox"
 import ResultCard from "./components/ResultCard"
 
+// Address of the backend (FastAPI). Set VITE_API_URL when it runs somewhere else.
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000"
+
 const STEPS = [
   {
     title: "Read the chart",
@@ -26,12 +29,14 @@ function App() {
   const [tableRows, setTableRows] = useState([])
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
 
   function handleChart(file) {
     if (!file) return
     setChartFile(file)
     setChartUrl(URL.createObjectURL(file))
     setResult(null)
+    setError(null)
   }
 
   async function handleTable(file) {
@@ -43,17 +48,23 @@ function App() {
     setResult(null)
   }
 
-  function handleCheck() {
+  async function handleCheck() {
     setLoading(true)
-    // FAKE result for now. Later we call the real backend here.
-    setTimeout(() => {
-      setResult({
-        verdict: "mismatch",
-        note: "This is a fake answer to test the page.",
-        differences: [{ label: "B", chart: 60, table: 72, error: 0.167 }],
-      })
+    setResult(null)
+    setError(null)
+    const form = new FormData()
+    form.append("chart", chartFile)
+    form.append("table", tableFile)
+    try {
+      const res = await fetch(`${API_URL}/check`, { method: "POST", body: form })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.detail || `The server answered ${res.status}.`)
+      setResult(data)
+    } catch (e) {
+      setError(e.message === "Failed to fetch" ? `Cannot reach the server at ${API_URL}.` : e.message)
+    } finally {
       setLoading(false)
-    }, 1000)
+    }
   }
 
   const ready = chartFile && tableFile
@@ -131,6 +142,12 @@ function App() {
               <p className="text-sm text-ink/60">Choose both files to continue.</p>
             )}
           </div>
+
+          {error && (
+            <p className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              {error}
+            </p>
+          )}
 
           {result && (
             <div className="mt-6">
