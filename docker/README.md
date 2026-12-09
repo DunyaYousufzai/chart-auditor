@@ -4,7 +4,7 @@ Three images, started together by `docker-compose.yml` at the repository root:
 
 | Service | Image | What it does | Port |
 |---|---|---|---|
-| `model` | `chart-auditor-model` ([`model.Dockerfile`](model.Dockerfile)) | our fine-tuned reader (Qwen3-VL-4B + two LoRA stages, merged), served by vLLM, FP8 | internal 8000 |
+| `model` | [`bill1bch/chart-auditor-model:v1`](https://hub.docker.com/r/bill1bch/chart-auditor-model) on Docker Hub (built from [`model.Dockerfile`](model.Dockerfile)) | our fine-tuned reader (Qwen3-VL-4B + two LoRA stages, merged), served by vLLM, FP8 | internal 8000 |
 | `api` | `chart-auditor-api` ([`../backend/Dockerfile`](../backend/Dockerfile)) | FastAPI: reads the chart 9 times through `model`, takes the median, runs the checker | 8000 |
 | `web` | `chart-auditor-web` ([`../frontend/Dockerfile`](../frontend/Dockerfile)) | React page | 5174 |
 
@@ -12,17 +12,28 @@ The model needs an NVIDIA GPU with at least 16 GB and the
 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/). Its image
 holds the weights (8.3 GB), so the image is over 20 GB.
 
-## 1. Get the model weights
+## 1. Get the model
 
-The final model is the one of the report (stage 2 retrained at 1260 px, 69.0 % of cells read on the test
-set). On UBELIX it is in `outputs/lora/qwen4b_r16_real_hr/merged`. Copy it to `models/chart-auditor-qwen4b`
-(the folder is ignored by git):
+The model image is on Docker Hub with the weights inside; `docker compose up` downloads it the first time
+(or `docker pull bill1bch/chart-auditor-model:v1`). It is the final model of the report (stage 2 retrained at
+1260 px, 69.0 % of cells read on the test set).
+
+To run only the model:
 
 ```bash
-mkdir -p models && scp -r ubelix:chart-auditor/outputs/lora/qwen4b_r16_real_hr/merged models/chart-auditor-qwen4b
+docker run --gpus all --ipc=host -p 8000:8000 bill1bch/chart-auditor-model:v1
 ```
 
-To rebuild it instead, follow "B. Full pipeline" in the main README (training, then `merge_lora.py`).
+It then answers OpenAI-style requests on http://localhost:8000/v1 (model name `chart-auditor`).
+
+To build the image yourself: copy the merged model (on UBELIX in `outputs/lora/qwen4b_r16_real_hr/merged`, or
+rebuilt with "B. Full pipeline" in the main README) to `models/chart-auditor-qwen4b`, then
+
+```bash
+docker build -f docker/model.Dockerfile -t chart-auditor-model .
+```
+
+and start compose with `MODEL_IMAGE=chart-auditor-model`.
 
 ## 2. Run everything
 
@@ -40,17 +51,6 @@ the chart's file name contains "mismatch"):
 ```bash
 READER_URL= docker compose up --build api web
 ```
-
-## 3. Share the model image
-
-Push the built image to a registry you are logged in to (`docker login`), for example Docker Hub:
-
-```bash
-docker tag chart-auditor-model <user>/chart-auditor-model:v1 && docker push <user>/chart-auditor-model:v1
-```
-
-The others then run `docker pull <user>/chart-auditor-model:v1` and `docker tag <user>/chart-auditor-model:v1
-chart-auditor-model`, and `docker compose up` (without `--build`) uses it.
 
 ## Settings of the API
 

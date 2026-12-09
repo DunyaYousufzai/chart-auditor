@@ -1,13 +1,12 @@
 # Whole demo: model (GPU, internal only) + API + web page.
-#   docker compose up --build            -> page on http://localhost:5174, API on http://localhost:8000
+#   docker compose up --build            -> downloads the model image (~20 GB) the first time; page on http://localhost:5174, API on http://localhost:8000
 # Without a GPU, start only the page and the API with the fake reader:
 #   READER_URL= docker compose up --build api web
 services:
   model:
-    build:
-      context: .
-      dockerfile: docker/model.Dockerfile
-    image: chart-auditor-model
+    # Published image with the weights inside (built from docker/model.Dockerfile). To use a local build:
+    #   docker build -f docker/model.Dockerfile -t chart-auditor-model . && MODEL_IMAGE=chart-auditor-model docker compose up
+    image: ${MODEL_IMAGE:-bill1bch/chart-auditor-model:v1}
     ipc: host
     deploy:
       resources:
