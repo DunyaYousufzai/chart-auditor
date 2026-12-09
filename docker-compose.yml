@@ -1,0 +1,32 @@
+# Whole demo: model (GPU, internal only) + API + web page.
+#   docker compose up --build            -> page on http://localhost:5174, API on http://localhost:8000
+# Without a GPU, start only the page and the API with the fake reader:
+#   READER_URL= docker compose up --build api web
+services:
+  model:
+    build:
+      context: .
+      dockerfile: docker/model.Dockerfile
+    image: chart-auditor-model
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: chart-auditor-api
+    ports: ["8000:8000"]
+    environment:
+      READER_URL: ${READER_URL-http://model:8000/v1}
+      N_READINGS: ${N_READINGS:-9}
+
+  web:
+    build: ./frontend
+    image: chart-auditor-web
+    ports: ["5174:5174"]
+    environment:
+      VITE_API_URL: http://localhost:8000
