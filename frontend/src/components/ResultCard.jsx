@@ -53,6 +53,25 @@ function ResultCard({ result }) {
           </table>
         </div>
       )}
+
+      {result.chart_table && (
+        <details className="mt-4 text-sm">
+          <summary className="cursor-pointer text-ink/60">
+            What the {result.reader === "model" ? "model" : "fake reader"} read from the chart
+          </summary>
+          <table className="mt-2 text-left tabular-nums">
+            <tbody>
+              {result.chart_table.trim().split("\n").map((line, i) => (
+                <tr key={i} className={i === 0 ? "border-b border-rule font-semibold" : ""}>
+                  {line.split(",").map((cell, j) => (
+                    <td key={j} className="py-1 pr-4">{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
     </div>
   )
 }
