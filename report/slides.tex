@@ -245,10 +245,12 @@ $\Rightarrow$ different problems, different fixes.
 %---------------------------------------------------------------
 \begin{frame}{Would more data help?}
 % LEARNING-CURVE-SLIDE
-\begin{itemize}
-\item Stage 2 retrained with 25\pct, 50\pct, 100\pct\ of the paper charts, and with 2{,}012 new line charts generated
-  from the papers' own \LaTeX{} (same style, new values, exact labels).
-\item \emph{Results being computed.}
+\centering
+\includegraphics[width=0.92\linewidth]{learning_curve.pdf}
+\begin{itemize}\small
+\item Stage 2 with 0/25/50/75/100\pct\ of the 1{,}029 paper charts, plus 1{,}954 generated line charts (star).
+\item First 257 charts: \textbf{+6.4} points; next 772: +1.8; 1{,}954 extra lines: +1.1 (+2.4 on lines).
+\item Imprecise values and missing rows do not shrink: \textbf{more data is not the fix}.
 \end{itemize}
 \end{frame}
 
