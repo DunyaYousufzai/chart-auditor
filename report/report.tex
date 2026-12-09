@@ -250,6 +250,37 @@ sure'' on the checks whose readings disagree most (selective prediction~\cite{ge
 %=====================================================================
 \section{Results}\label{sec:results}
 
+Table~\ref{tab:evalmap} lists everything that was evaluated; the rest of this section and
+Section~\ref{sec:analysis} give the numbers.
+
+\begin{table}[h]
+\centering\small
+\caption{Evaluation overview: datasets, model variants and metrics.}
+\label{tab:evalmap}
+\begin{tabular}{p{0.30\linewidth}p{0.63\linewidth}}
+\toprule
+\multicolumn{2}{l}{\emph{Datasets}} \\
+Synthetic charts, seen / unseen styles & 200 + 200 test charts with altered tables (reading, F1) \\
+ChartQA web charts & 1{,}000 test charts with altered tables (reading, F1; checks forgetting) \\
+DaTikZ papers, benchmark v1 & 987 test charts vs.\ one paper table each (reading, F1) \\
+DaTikZ papers, benchmark v2 & 11{,}060 table checks and 11{,}792 text claims on the same charts (balanced score,
+false alarms, errors caught per kind) \\
+Frontier subset & 200 test + 100 val charts, for Claude Opus 5.5 \\
+PRISMM-Bench, SPOT & 384 + 91 real errors, to measure how often the problem occurs \\
+\midrule
+\multicolumn{2}{l}{\emph{Model variants}} \\
+Readers & ours, Qwen3-VL 2B / 4B / 8B, DePlot, UniChart, ChartGemma, Claude Opus 5.5 \\
+Our pipeline & base, LoRA stage 1, stage 2, 1260\,px, stage 2 at 1260\,px, FP8, NF4, 1 vs.\ 9 readings,
+abstention, direct judge \\
+Learning curve & 0 / 25 / 50 / 75 / 100\pct\ of the paper charts, + 1{,}954 generated line charts \\
+\midrule
+\multicolumn{2}{l}{\emph{Analyses}} \\
+Oracle & true data instead of reading, with a noise sweep \\
+Error anatomy & 8 kinds of reading error, for every reader, by chart property \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{table}[t]
 \centering\small
 \caption{Gains step by step on the 987 DaTikZ test charts (9 readings, tolerance picked on validation). Table
