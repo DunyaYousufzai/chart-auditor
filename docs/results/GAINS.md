@@ -45,3 +45,28 @@ Ablations of the inference-time choices (same model as step 4):
   for 3.3× smaller weights.
 - **v1 F1 hides most of this**: it moves only from 0.747 to 0.793, because F1 rewards flagging everything.
   The balanced v2 scores and the false alarms show the real change.
+
+## Learning curve: would more data help?
+
+Stage 2 retrained with 0 / 25 / 50 / 75 / 100 % of the 1,029 paper training charts (nested subsets, same
+mix and hyper-parameters), and once more with 1,954 generated paper-style line charts added
+(`src/augment_lines.py`: the y values in each training line chart's LaTeX are changed and the chart is
+compiled again, so labels and style are real and the new values exact). Each model reads the 987 test charts
+9 times. Results: `lc_json/`; figure: `docs/figures/learning_curve.png` (`src/plot_learning_curve.py`).
+
+| Paper charts in stage 2 | Cells ±5 %, all | Cells ±5 %, line charts (614) | v1 F1 | v2 table balanced | v2 claims balanced |
+|---|---|---|---|---|---|
+| 0 | 60.8 % | 52.8 % | 0.784 | 0.602 | 0.699 |
+| 257 (25 %) | 67.2 % | 60.6 % | 0.784 | 0.667 | 0.789 |
+| 514 (50 %) | 65.6 % | 57.7 % | 0.795 | 0.662 | 0.732 |
+| 772 (75 %) | 67.5 % | 60.8 % | 0.784 | 0.664 | 0.781 |
+| 1,029 (100 %, our model) | 69.0 % | 61.3 % | 0.793 | 0.682 | 0.788 |
+| 1,029 + 1,954 generated line charts | **70.1 %** | **63.7 %** | **0.798** | **0.688** | **0.801** |
+
+- **The curve flattens early.** The first 257 paper charts give +6.4 points of reading; the next 772 give
+  +1.8; tripling the data with generated line charts gives +1.1 more (+2.4 on line charts).
+- **The dip at 50 %** comes from one failure mode: that model drops whole series (12.5 % of cells, against
+  4–5 % for its neighbours; `lc_json/errors_*.json`).
+- **What does not move:** across the six models, imprecise values stay at 3.5–4 % of cells, far-off values
+  at 4.4–4.8 % and missing rows at 13–15 %. More examples of the same kind do not make the reader more
+  precise or make it write every point.
