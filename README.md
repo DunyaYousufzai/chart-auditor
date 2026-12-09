@@ -76,7 +76,7 @@ Same 987 test charts and scripts for every step ([`GAINS.md`](docs/results/GAINS
 | `docs/figures/` | figures (PNG + PDF) |
 | `report/` | LaTeX report and slides |
 | `slurm/` | job scripts for the UBELIX cluster |
-| `backend/`, `frontend/` | demo web app (FastAPI + React) |
+| `backend/`, `frontend/`, `docker/` | demo web app (FastAPI + React) with our model in Docker: `docker compose up --build` ([`docker/README.md`](docker/README.md)) |
 
 ## Setup
 
