@@ -31,10 +31,10 @@ def _data_url(path, max_side=None):
 
 
 class QwenVLLMReader:
-    def __init__(self, model=DEFAULT_MODEL, max_new_tokens=1024, max_model_len=8192,
-                 gpu_memory_utilization=0.85, quantization=None, max_side=None, **_):
+    def __init__(self, model=DEFAULT_MODEL, max_new_tokens=1024, max_model_len=3072,
+                 gpu_memory_utilization=0.88, quantization=None, max_side=None, dtype="float16", **_):
         from vllm import LLM
-        self.llm = LLM(model=model, max_model_len=max_model_len,
+        self.llm = LLM(model=model, dtype=dtype, max_model_len=max_model_len,
                        gpu_memory_utilization=gpu_memory_utilization,
                        limit_mm_per_prompt={"image": 1}, quantization=quantization,
                        seed=0)
