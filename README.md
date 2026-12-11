@@ -64,6 +64,12 @@ Same 987 test charts and scripts for every step ([`GAINS.md`](docs/results/GAINS
 
 \* on the checks still answered ([`ABSTAIN.md`](docs/results/ABSTAIN.md)).
 
+### Learning curve
+
+More training data helps little: stage 2 with 0 / 25 / 50 / 75 / 100 % of the 1,029 paper charts reads
+60.8 / 67.2 / 65.6 / 67.5 / 69.0 % of cells; adding 1,954 generated line charts gives 70.1 % (+2.4 points on
+line charts). Imprecise values and missing rows do not shrink ([`GAINS.md`](docs/results/GAINS.md#learning-curve-would-more-data-help)).
+
 ## Repository layout
 
 | Path | What |
@@ -203,6 +209,26 @@ python src/merge_lora.py --base outputs/lora/qwen4b_r16/merged --adapter outputs
 ```
 
 On UBELIX the same runs go through `slurm/train_lora.sbatch` (see its header).
+
+Learning curve (`GAINS.md`): the same stage-2 run with a nested subset of the paper charts (the first 25 / 50 /
+75 % of the manifest shuffled with seed 0), or with 1,954 generated line charts added once:
+
+```bash
+python -c "import random,sys; L=open('data/datikz_pgf/train_hr/manifest.jsonl').read().splitlines(); random.Random(0).shuffle(L); [open(f'data/datikz_pgf/train_hr/manifest_{p}.jsonl','w').write(chr(10).join(L[:round(len(L)*p/100)])+chr(10)) for p in (25,50,75)]"
+```
+
+```bash
+python src/augment_lines.py --manifest data/datikz_pgf/train/manifest.jsonl --figs data/datikz_pgf/figs_all --out-figs data/datikz_pgf/figs_aug --out data/datikz_pgf/train_aug --k 4
+```
+
+```bash
+python src/rerender.py --manifest data/datikz_pgf/train_aug/manifest.jsonl --figs data/datikz_pgf/figs_aug --split-out train_aug_hr --size 1260
+```
+
+In the stage-2 command, replace `$D $D $D` by `$S $S $S` with `S=data/datikz_pgf/train_hr/manifest_25.jsonl`
+(or `_50`, `_75`), or append `data/datikz_pgf/train_aug_hr/manifest.jsonl` once for the augmented run. Each model
+is then read and scored as in steps 3 and 4; `python src/plot_learning_curve.py` draws the figure from
+`docs/results/lc_json/`.
 
 **3. Reading** (9 readings per chart, temperature 0.7; add `--quantization fp8` for FP8):
 

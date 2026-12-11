@@ -238,7 +238,7 @@ the training charts' own code (\texttt{augment\_lines.py}): the \LaTeX{} is kept
 fonts), only the $y$ values of the \texttt{\textbackslash addplot} coordinates change (each series scaled by a
 random factor in $[0.85, 1.15]$ plus 6\pct\ noise per point, clipped to the original range so that every point stays
 inside the axis). The new table is extracted from the new code with the same extractor, so labels are exact by
-construction. From 625 training line charts we obtain 2{,}012 new ones (Section~\ref{sec:lc}).
+construction. From 625 training line charts we obtain 2{,}012 new ones, of which 1{,}954 compile (Section~\ref{sec:lc}).
 
 \subsection{Inference-time improvements}
 
@@ -249,6 +249,37 @@ sure'' on the checks whose readings disagree most (selective prediction~\cite{ge
 
 %=====================================================================
 \section{Results}\label{sec:results}
+
+Table~\ref{tab:evalmap} lists everything that was evaluated; the rest of this section and
+Section~\ref{sec:analysis} give the numbers.
+
+\begin{table}[h]
+\centering\small
+\caption{Evaluation overview: datasets, model variants and metrics.}
+\label{tab:evalmap}
+\begin{tabular}{p{0.30\linewidth}p{0.63\linewidth}}
+\toprule
+\multicolumn{2}{l}{\emph{Datasets}} \\
+Synthetic charts, seen / unseen styles & 200 + 200 test charts with altered tables (reading, F1) \\
+ChartQA web charts & 1{,}000 test charts with altered tables (reading, F1; checks forgetting) \\
+DaTikZ papers, benchmark v1 & 987 test charts vs.\ one paper table each (reading, F1) \\
+DaTikZ papers, benchmark v2 & 11{,}060 table checks and 11{,}792 text claims on the same charts (balanced score,
+false alarms, errors caught per kind) \\
+Frontier subset & 200 test + 100 val charts, for Claude Opus 5.5 \\
+PRISMM-Bench, SPOT & 384 + 91 real errors, to measure how often the problem occurs \\
+\midrule
+\multicolumn{2}{l}{\emph{Model variants}} \\
+Readers & ours, Qwen3-VL 2B / 4B / 8B, DePlot, UniChart, ChartGemma, Claude Opus 5.5 \\
+Our pipeline & base, LoRA stage 1, stage 2, 1260\,px, stage 2 at 1260\,px, FP8, NF4, 1 vs.\ 9 readings,
+abstention, direct judge \\
+Learning curve & 0 / 25 / 50 / 75 / 100\pct\ of the paper charts, + 1{,}954 generated line charts \\
+\midrule
+\multicolumn{2}{l}{\emph{Analyses}} \\
+Oracle & true data instead of reading, with a noise sweep \\
+Error anatomy & 8 kinds of reading error, for every reader, by chart property \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[t]
 \centering\small
@@ -417,9 +448,44 @@ charts).}
 \subsection{Would more data help?}\label{sec:lc}
 
 % LEARNING-CURVE
-We retrain stage 2 with 25\pct, 50\pct\ and 100\pct\ of the paper training charts, and with the 2{,}012 generated
-paper-style line charts added, and read the test charts with each model. \emph{Results are being computed and will
-be added in the final version.}
+We retrain stage 2 with 0\pct, 25\pct, 50\pct, 75\pct\ and 100\pct\ of the 1{,}029 paper training charts (nested
+subsets, same mix and hyper-parameters), and once more with 1{,}954 generated paper-style line charts added: we take
+each training line chart, change its $y$ values in the \LaTeX{} code (a random factor per series plus noise) and
+compile it again, so labels and style are real and the new values are exact. Each model reads the 987 test charts
+9 times (Table~\ref{tab:lc}, Figure~\ref{fig:lc}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Paper charts in stage 2 & Cells (all) & Cells (lines) & v1 F1 & v2 table & v2 claims \\
+\midrule
+0 & 60.8 & 52.8 & 0.784 & 0.602 & 0.699 \\
+257 (25\pct) & 67.2 & 60.6 & 0.784 & 0.667 & 0.789 \\
+514 (50\pct) & 65.6 & 57.7 & 0.795 & 0.662 & 0.732 \\
+772 (75\pct) & 67.5 & 60.8 & 0.784 & 0.664 & 0.781 \\
+1{,}029 (100\pct, our model) & 69.0 & 61.3 & 0.793 & 0.682 & 0.788 \\
+1{,}029 + 1{,}954 generated lines & \textbf{70.1} & \textbf{63.7} & \textbf{0.798} & \textbf{0.688} & \textbf{0.801} \\
+\bottomrule
+\end{tabular}
+\caption{Learning curve on the 987 test charts (614 line charts). Cells: \% read within 5\pct.}
+\label{tab:lc}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{learning_curve.pdf}
+\caption{Learning curve. Star: with the 1{,}954 generated line charts added.}
+\label{fig:lc}
+\end{figure}
+
+The curve flattens early. The first 257 paper charts give $+6.4$ points of reading; the next 772 give $+1.8$; tripling
+the training data with generated line charts gives $+1.1$ more ($+2.4$ on line charts, the type we generated). The
+dip at 50\pct\ comes from one failure mode: that model drops whole series (12.5\pct\ of cells, against
+4--5\pct\ for its neighbours). The error anatomy explains why more data helps so little: across all six models,
+imprecise and far-off values stay at 3.5--4\pct\ and 4.4--4.8\pct\ of cells, and missing rows at
+13--15\pct. More examples of the same kind do not teach the model to be more precise or to write every point;
+these limits come from how the model reads, not from how much it has seen.
 
 %=====================================================================
 \section{Discussion}

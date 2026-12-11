@@ -109,7 +109,7 @@ cells). Structural errors are systematic: all 9 readings agree on the wrong answ
 `ABSTAIN.md`.
 
 **Would more data help?**
-See the learning curve (25 / 50 / 100 % of the paper charts, plus 2,012 generated line charts). → `GAINS.md`.
+Little. Stage 2 with 0 / 25 / 50 / 75 / 100 % of the 1,029 paper charts: the first 257 give +6.4 points of reading, the next 772 only +1.8; adding 1,954 generated line charts gives +1.1 (+2.4 on line charts). Imprecise values (~4 %) and missing rows (~14 %) do not shrink with more data. → `GAINS.md`.
 
 **What would you do next?**
 Read the legend and x ticks first, then each series anchored to them (structure); calibrate the axis from its
