@@ -1,0 +1,7 @@
+# Keep big folders out of the backend build (the model image has its own ignore file).
+models/
+data/
+outputs/
+.venv/
+frontend/node_modules/
+.git/

@@ -1,0 +1,3 @@
+# Only the model weights go into the model image.
+*
+!models/chart-auditor-qwen4b
