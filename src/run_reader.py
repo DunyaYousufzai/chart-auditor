@@ -89,9 +89,9 @@ def main():
         with out.open("a") as f:
             for start in range(0, len(todo), args.batch):
                 batch = todo[start:start + args.batch]
-                paths = [str(root / r["image"].replace("\\", "/")) for r in batch]
+                paths = [str(root / r["image"]) for r in batch]
                 if args.task == "judge":
-                    extra["tables"] = [(root / r["paper_table"].replace("\\", "/")).read_text() for r in batch]
+                    extra["tables"] = [(root / r["paper_table"]).read_text() for r in batch]
                 t = time.time()
                 texts = reader.read(paths, n=args.n, temperature=args.temperature, seed=args.seed, **extra)
                 per_chart = (time.time() - t) / len(batch)
