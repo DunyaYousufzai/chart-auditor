@@ -13,7 +13,7 @@
 """
 from collections import defaultdict
 
-from checker import align, orient
+from checker import X_TOL, align, orient
 
 
 def rnss(pred_vals, true_vals):
@@ -48,9 +48,9 @@ def reading_scores(pred, true, tol=0.05):
     tc = true.cells()
     if pred is None:
         return {"cell_acc": 0.0, "mean_rel_err": 1.0, "coverage": 0.0, "rnss": 0.0, "parsed": 0}
-    pred = orient(pred, true)
+    pred = orient(pred, true, X_TOL)
     pc = pred.cells()
-    pairs, _, _ = align(pred, true)
+    pairs, _, _ = align(pred, true, x_tol=X_TOL, by_value=True)  # evaluator v2
     pairs = [(a, b) for a, b in pairs if a in pc and b in tc]
     errs = [min(1.0, abs(pc[a] - tc[b]) / max(abs(tc[b]), 1e-9)) for a, b in pairs]
     n = max(1, len(tc))
