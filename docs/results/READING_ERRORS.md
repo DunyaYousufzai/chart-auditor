@@ -1,5 +1,7 @@
 # Why does reading fail?
 
+> **December 2026:** the numbers on this page were computed with evaluator v1. The JSON files next to it now hold the evaluator v2 numbers; [`EVALUATOR_V2.md`](EVALUATOR_V2.md) explains the change and lists old and new values, and `report/report_v2.pdf` uses the new ones.
+
 The oracle (`ORACLE.md`) showed that 96 % of the system's errors come from reading. Here we look inside
 the reading: for every true cell of every chart, what did the reader do with it? (`src/reading_errors.py`).
 Same 987 DaTikZ test charts (13,831 cells), same readers as in `OPEN_MODELS.md`; Claude Opus 5.5 on the
