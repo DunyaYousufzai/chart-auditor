@@ -1,0 +1,23 @@
+{
+  "model": "/storage/homefs/bc25a054/chart-auditor/outputs/lora/qwen4b_r16_real_hr/merged",
+  "train": [
+    "rl/data/hard/hard_train/manifest.jsonl",
+    "/storage/homefs/bc25a054/chart-auditor/data/datikz_pgf/rl_hard/manifest.jsonl",
+    "/storage/homefs/bc25a054/chart-auditor/data/datikz_pgf/rl_hard/manifest.jsonl"
+  ],
+  "keep": "/storage/scratch/users/bc25a054/chart-auditor/grpo_dunya/keep_ids.json",
+  "out": "/storage/scratch/users/bc25a054/chart-auditor/grpo_dunya/train",
+  "init_adapter": null,
+  "steps": 250,
+  "max_steps": null,
+  "charts_per_step": 4,
+  "group": 8,
+  "micro_batch": 2,
+  "lr": 2e-05,
+  "r": 16,
+  "temperature": 0.8,
+  "max_new_tokens": 1024,
+  "save_every": 25,
+  "device": "cuda",
+  "seed": 0
+}
