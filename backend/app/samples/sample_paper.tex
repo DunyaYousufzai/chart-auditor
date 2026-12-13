@@ -1,0 +1,85 @@
+% A tiny demo paper for the Chart Auditor "LaTeX" option.
+% Figure 1 + Table 1 agree.  Figure 2 + Table 2: one number in Table 2 was changed (4.9 instead of 6.1), so we expect a mismatch.
+\documentclass{article}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\pgfplotsset{compat=1.18}
+\begin{document}
+
+\section{Results}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, width=9cm, height=6cm, symbolic x coords={ResNet,ViT,Swin,ConvNeXt}, xtick=data,
+  ylabel={Top-1 accuracy (\%)}, xlabel={Model}, ymin=60, ymax=95, legend pos=north west, bar width=10pt]
+\addplot coordinates {(ResNet,76.1) (ViT,81.3) (Swin,83.0) (ConvNeXt,82.1)};
+\addlegendentry{ImageNet}
+\addplot coordinates {(ResNet,68.2) (ViT,74.9) (Swin,77.4) (ConvNeXt,75.8)};
+\addlegendentry{ImageNet-V2}
+\end{axis}
+\end{tikzpicture}
+\caption{Accuracy of four models on ImageNet and ImageNet-V2.}
+\label{fig:acc}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Accuracy (\%) of four models.}
+\begin{tabular}{lcc}
+\toprule
+Model & ImageNet & ImageNet-V2 \\
+\midrule
+ResNet & 76.1 & 68.2 \\
+ViT & 81.3 & 74.9 \\
+Swin & \textbf{83.0} & \textbf{77.4} \\
+ConvNeXt & 82.1 & 75.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=6cm, xlabel={Epoch}, ylabel={Validation loss}, xmin=0, xmax=40, ymin=0, ymax=9]
+\addplot coordinates {(5,8.2) (10,6.1) (15,4.4) (20,3.1) (25,2.4) (30,1.9) (35,1.6) (40,1.4)};
+\end{axis}
+\end{tikzpicture}
+\caption{Validation loss during training.}
+\label{fig:loss}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Validation loss by epoch.}
+\begin{tabular}{cc}
+\toprule
+Epoch & Loss \\
+\midrule
+5 & 8.2 \\
+10 & 4.9 \\
+15 & 4.4 \\
+20 & 3.1 \\
+25 & 2.4 \\
+30 & 1.9 \\
+35 & 1.6 \\
+40 & 1.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Training settings.}
+\begin{tabular}{lr}
+\toprule
+Setting & Value \\
+\midrule
+Batch size & 256 \\
+Learning rate & 0.001 \\
+Epochs & 40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
