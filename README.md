@@ -6,7 +6,9 @@ checks them against the rest of the paper**: a table with the same data, or a se
 
 Course project, Generative AI, University of Neuchâtel, autumn 2026. Team: Dunya, Adriana, Bill.
 
-**Report:** [`report/report.pdf`](report/report.pdf) · **Slides:** [`report/slides.pdf`](report/slides.pdf)
+**Report:** [`report/report_v2.pdf`](report/report_v2.pdf) (version 2, December 2026; what changed from
+[version 1](report/report.pdf) is marked in [`report/report_v2_diff.pdf`](report/report_v2_diff.pdf)) ·
+**Slides:** [`report/slides.pdf`](report/slides.pdf) (version 1 numbers)
 
 ## What is in this project
 
@@ -29,46 +31,80 @@ Course project, Generative AI, University of Neuchâtel, autumn 2026. Team: Duny
 
 ## Main results
 
-All on the DaTikZ test set (real arXiv charts). "Cells ±5 %" = share of the chart's true values read
-within 5 %. "Balanced" = mean of (share of correct items accepted) and (mean share of each error kind caught).
+All on the DaTikZ test set (real arXiv charts), scored with **evaluator v2** (see below). "Cells ±5 %" = share
+of the chart's true values read within 5 %, averaged over charts. "Balanced" = mean of (share of correct items
+accepted) and (mean share of each error kind caught). "Not accepted" = correct tables flagged or answered
+"not sure".
 
 ### Readers (987 test charts; Claude on the 200-chart subset in `frontier_eval/`)
 
 | Reader | Size / where | Cells ±5 % | v2 table: balanced | v2 claims: balanced |
 |---|---|---|---|---|
 | Oracle (true data) | — | 100 % | 0.984 | 1.000 |
-| Claude Opus 5.5 (API, 1 reading, 200 charts) | API, ≈ $0.012 / chart | 83.5 % | 0.825 | 0.904 |
-| **Qwen3-VL-4B + our LoRA (9 readings)** | 4B, local, 5 GB in FP8 | **69.0 %** | **0.682** | **0.788** |
-| Qwen3-VL-8B (FP8) | 8B, local | 59.8 % | 0.620 | 0.727 |
-| Qwen3-VL-4B | 4B, local | 51.9 % | 0.571 | 0.675 |
-| DePlot | 0.3B | 44.3 % | 0.522 | 0.502 |
-| Qwen3-VL-2B | 2B | 40.7 % | 0.498 | 0.597 |
-| ChartGemma | 3B | 31.9 % | 0.400 | 0.388 |
-| UniChart | 0.3B | 24.5 % | 0.338 | 0.298 |
+| Claude Opus 5.5 (API, 1 reading, 200 charts) | API, ≈ $0.012 / chart | 91.7 % | 0.849 | 0.937 |
+| **Qwen3-VL-4B + our LoRA (9 readings, bf16)** | 4B, local, 8.5 GB (5 GB in FP8: 70.4 %) | **69.9 %** | **0.698** | **0.803** |
+| Qwen3-VL-8B (FP8) | 8B, local | 62.3 % | 0.627 | 0.739 |
+| Qwen3-VL-4B | 4B, local | 54.6 % | 0.575 | 0.685 |
+| DePlot | 0.3B | 45.7 % | 0.529 | 0.506 |
+| Qwen3-VL-2B | 2B | 44.9 % | 0.504 | 0.609 |
+| ChartGemma | 3B | 36.4 % | 0.406 | 0.395 |
+| UniChart | 0.3B | 27.1 % | 0.345 | 0.307 |
 
-On the same 200 charts with one reading each, our model reads 67.9 % of cells (Claude 83.5 %).
+On the same 200 charts with one reading each, our model reads 69.4 % of cells (Claude 91.7 %).
 
 ### Gains step by step
 
 Same 987 test charts and scripts for every step ([`GAINS.md`](docs/results/GAINS.md)):
 
-| Step | Kind | Cells ±5 % | v2 table balanced | Table false alarms | v2 claims balanced | Weights |
+| Step | Kind | Cells ±5 % | v2 table balanced | Tables not accepted | v2 claims balanced | Weights |
 |---|---|---|---|---|---|---|
-| Qwen3-VL-4B, DaTikZ images (420 px) | baseline | 43.6 % | 0.507 | 76 % | 0.626 | 8.5 GB |
-| + LoRA stage 1 (synthetic + web charts) | adaptation | 51.6 % | 0.547 | 66 % | 0.640 | 8.5 GB |
-| + LoRA stage 2 (paper charts) | adaptation | 59.6 % | 0.618 | 63 % | 0.736 | 8.5 GB |
-| + re-render charts at 1260 px | inference | 68.9 % | 0.675 | 51 % | 0.793 | 8.5 GB |
-| + stage 2 retrained at 1260 px (**our model**) | adaptation | **69.0 %** | **0.682** | **49 %** | **0.788** | 8.5 GB |
-| + FP8 weights | inference | 69.6 % | 0.683 | 49 % | 0.790 | **5.0 GB** |
-| + abstain on the 20 % most doubtful checks | inference | — | 0.711* | 41 %* | 0.834* | 5.0 GB |
+| Qwen3-VL-4B, DaTikZ images (420 px) | baseline | 46.1 % | 0.510 | 76 % | 0.637 | 8.5 GB |
+| + LoRA stage 1 (synthetic + web charts) | adaptation | 54.6 % | 0.552 | 66 % | 0.649 | 8.5 GB |
+| + LoRA stage 2 (paper charts) | adaptation | 59.9 % | 0.625 | 63 % | 0.748 | 8.5 GB |
+| + re-render charts at 1260 px | inference | 69.5 % | 0.683 | 51 % | 0.804 | 8.5 GB |
+| + stage 2 retrained at 1260 px (**our model**) | adaptation | 69.9 % | **0.698** | **48 %** | 0.803 | 8.5 GB |
+| + FP8 weights | inference | **70.4 %** | 0.697 | 49 % | **0.808** | **5.0 GB** |
+| + abstain when the 9 readings disagree (threshold from validation) | inference | — | 0.729* | 40 %* | 0.857† | 5.0 GB |
 
-\* on the checks still answered ([`ABSTAIN.md`](docs/results/ABSTAIN.md)).
+\* tables: the checks whose doubt is above the validation threshold (18.7 % of the test checks) answer "not
+sure"; scores on the checks still answered. † claims: the 20 % with the most disagreeing verdicts set aside
+([`ABSTAIN.md`](docs/results/ABSTAIN.md)).
+
+Where the gain comes from: re-rendering the images at 1260 px lifts the *base* model from 46.1 % to 54.6 %
+(+8.5, no training); adaptation then adds +15.8 at the same resolution (54.6 → 70.4 %). On ChartQA web charts
+the final model still reads 97.8 % of cells (97.6 % in FP8; base model 87.4 %): no forgetting.
 
 ### Learning curve
 
 More training data helps little: stage 2 with 0 / 25 / 50 / 75 / 100 % of the 1,029 paper charts reads
-60.8 / 67.2 / 65.6 / 67.5 / 69.0 % of cells; adding 1,954 generated line charts gives 70.1 % (+2.4 points on
+64.5 / 68.3 / 66.0 / 68.3 / 69.9 % of cells; adding 1,954 generated line charts gives 70.3 % (+1.1 points on
 line charts). Imprecise values and missing rows do not shrink ([`GAINS.md`](docs/results/GAINS.md#learning-curve-would-more-data-help)).
+
+### Evaluator v2 (December 2026)
+
+Version 1 of the evaluator scored some correct readings as wrong: a numeric x had to be exactly the same
+number (0.499 ≠ 0.5), true labels written in LaTeX (`\(\displaystyle 4\)`) never matched, and true tables
+without series names (`series_1`, `series_2`) were paired with the reader's series only by order, and only
+when both had the same number of series. Evaluator v2 (`src/checker.py`, `src/metrics.py`,
+`src/reading_errors.py`):
+
+- strips LaTeX from numeric labels and pairs a numeric x with the nearest x of the table when it is within
+  2 % of the x range and closer than half the gap to the next x (checker and reading scores);
+- for **reading scores only**, pairs the series left without a matching name with the true series whose
+  values are closest. Verdicts never do this, so a swapped or duplicated series is still caught.
+
+Every result was scored again from the stored readings with `python src/rescore_all.py <result JSONs>`
+(no model was run again); `git log` shows the old and new JSONs. Effect: open models +0.3 to +4.5 points
+of cells, Claude +8.2 (83.5 → 91.7 %); balanced verdict scores move by at most 0.04. Full before/after table
+in the report (Table 2 of version 2).
+
+### Web demo
+
+`docker compose up --build` starts the model (vLLM, FP8), the FastAPI server and the React page. It checks
+**a chart against a CSV table**: 9 readings, cell-wise median, the checker at 5 %, and "not sure" when the
+readings disagree too much (threshold `ABSTAIN_DOUBT` = 0.2157, set on validation: on the test charts it sets
+aside 18.7 % of the table checks and lowers false alarms from 41.9 % to 32.6 %). Text claims are evaluated
+only on the benchmark; the demo does not take sentences.
 
 ## Repository layout
 
