@@ -15,6 +15,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
 from fastapi.concurrency import run_in_threadpool  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 
+from abstain import table_doubt  # noqa: E402
 from app import latex_tools  # noqa: E402
 from app import reader  # noqa: E402
 from app.evaluation import evaluation  # noqa: E402
@@ -24,6 +25,13 @@ from tables import from_csv  # noqa: E402
 
 # Tolerance of the checker: 5 %, the value picked on the validation charts for our model (benchmark v2, tables).
 TAU = float(os.environ.get("CHECK_TAU", "0.05"))
+# Abstention: when the readings disagree too much on the cells that decide the verdict, answer "not sure"
+# instead of match/mismatch. The doubt is abstain.table_doubt (largest relative spread of the flagged cells, or of
+# all cells). The threshold sets aside the 20 % most doubtful table checks of the VALIDATION charts
+# (docs/results/abstain_json/lora_qwen4b_r16_real_hr.json, "val_table_thresholds"). 0 turns it off.
+ABSTAIN_DOUBT = float(os.environ.get("ABSTAIN_DOUBT", "0.2157"))
+# The threshold was measured with 9 readings. With only 3 readings (fast mode) the spread is too noisy to trust.
+ABSTAIN_MIN_READINGS = int(os.environ.get("ABSTAIN_MIN_READINGS", "5"))
 MAX_CHART_BYTES = 20_000_000
 MAX_TABLE_BYTES = 2_000_000
 
@@ -82,6 +90,14 @@ def run_reader(filename, image_bytes, paper, readings, truth=None):
 def build_result(chart_table, spread, paper, meta, chart_type=None):
     """Compare and answer: verdict, note, differences, every compared cell, the table the model read, and our evaluation."""
     result = compare(chart_table, paper, spread, tau=TAU)
+    result["doubt"] = round(table_doubt(result), 4)
+    if (ABSTAIN_DOUBT and meta["reader"] == "model" and meta["readings"] >= ABSTAIN_MIN_READINGS
+            and result["verdict"] != "not_sure" and result["doubt"] > ABSTAIN_DOUBT):
+        result["model_verdict"] = result["verdict"]
+        result["verdict"] = "not_sure"
+        result["note"] = (f"Not sure: the {meta['readings']} readings of the chart disagree too much on the values that "
+                          f"decide (spread {result['doubt']:.0%}). Please check by hand. Without this doubt the "
+                          f"answer would be: {result['model_verdict']}.")
     result["chart_table"] = chart_table.to_csv()
     result["paper_table"] = paper.to_csv()
     result["reader"] = meta["reader"]
