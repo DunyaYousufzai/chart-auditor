@@ -1,5 +1,7 @@
 # Comparison with Other Open Models
 
+> **December 2026:** the numbers on this page were computed with evaluator v1. The JSON files next to it now hold the evaluator v2 numbers; [`EVALUATOR_V2.md`](EVALUATOR_V2.md) explains the change and lists old and new values, and `report/report_v2.pdf` uses the new ones.
+
 Same 987 paper charts (DaTikZ test, 1260 px), same checker, tolerance selected on val. Only
 who reads the chart changes. Benchmark v2 (`bench_v2.py`): "balanced" = average between accepting what
 is correct and detecting each type of error; false alarms are the part of what is correct that is

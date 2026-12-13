@@ -3,6 +3,7 @@
   "readings": "outputs/readings/lora_qwen4b_r16_real_hr_datikz_hr_test_n9.jsonl",
   "subset": null,
   "oracle": true,
+  "n_use": null,
   "model": "oracle",
   "seconds_per_chart": 0.6345268490374929,
   "n_charts": 987,

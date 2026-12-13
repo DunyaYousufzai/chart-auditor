@@ -1,5 +1,7 @@
 # Gains step by step
 
+> **December 2026:** the numbers on this page were computed with evaluator v1. The JSON files next to it now hold the evaluator v2 numbers; [`EVALUATOR_V2.md`](EVALUATOR_V2.md) explains the change and lists old and new values, and `report/report_v2.pdf` uses the new ones.
+
 Every step is scored with the same scripts on the same 987 DaTikZ test charts (real arXiv charts,
 exact values from the LaTeX source), with the tolerance picked on the validation charts. Results:
 `gains_json/` (`v1_*` = benchmark v1 and reading, `v2_*` = benchmark v2).

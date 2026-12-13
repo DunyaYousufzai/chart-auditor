@@ -41,6 +41,14 @@ def single_readings(readings_path, chart_ids):
     return out
 
 
+def table_doubt(res):
+    """Doubt of one table check from checker.compare's result: the largest relative spread of the
+    flagged cells (or of all cells when none is flagged). The web app uses the same rule."""
+    cells = res.get("cells", [])
+    flagged = [c["spread"] for c in cells if c["flag"]]
+    return max(flagged) if flagged else max((c["spread"] for c in cells), default=0.0)
+
+
 def doubt(recs, charts, tables, singles, tau_t, tau_c):
     """[(verdict, votes_doubt, spread_doubt)] per check."""
     mapped_med, mapped_single = {}, {}
@@ -55,9 +63,7 @@ def doubt(recs, charts, tables, singles, tau_t, tau_c):
         if r["check"] == "table":
             res = compare(med, r["_paper"], spread, tau=tau_t)
             v = res["verdict"]
-            cells = res["cells"]
-            flagged = [c["spread"] for c in cells if c["flag"]]
-            s = max(flagged) if flagged else max((c["spread"] for c in cells), default=0.0)
+            s = table_doubt(res)
             votes = [compare(x, r["_paper"], None, tau=tau_t)["verdict"] for x in singles[cid] if x is not None]
         else:
             if cid not in mapped_med:
@@ -129,6 +135,29 @@ def curves(recs, scored, seed=0):
     return res
 
 
+def val_thresholds(vrecs, vcharts, tau_t, levels=(0.1, 0.2, 0.3)):
+    """Doubt threshold that sets aside a share a of the VALIDATION table checks. A fixed threshold is
+    what a deployed system (the web app) can use: it does not see the test set."""
+    ds = []
+    for r in vrecs:
+        med, spread = vcharts[r["chart_id"]]
+        if r["check"] == "table" and med is not None:
+            ds.append(table_doubt(compare(med, r["_paper"], spread, tau=tau_t)))
+    ds.sort()
+    return {str(a): round(ds[min(len(ds) - 1, int((1 - a) * len(ds)))], 4) for a in levels}
+
+
+def fixed_threshold(recs, scored, thr):
+    """Test scores when table checks with doubt above a validation threshold answer "not sure"."""
+    out = {}
+    for a, t in thr.items():
+        keep = [i for i, r in enumerate(recs) if r["check"] == "table" and scored[i][2] <= t]
+        n = sum(r["check"] == "table" for r in recs)
+        rr = rates([recs[i] for i in keep], [scored[i][0] for i in keep]).get("table", {})
+        out[a] = {"threshold": t, "set_aside": round(1 - len(keep) / max(1, n), 4), **rr}
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", required=True)
@@ -144,14 +173,18 @@ def main():
     tau_t, tau_c = tune(vrecs, vcharts, vtables, "table"), tune(vrecs, vcharts, vtables, "claim")
     singles = single_readings(args.readings, set(charts))
     scored = doubt(recs, charts, tables, singles, tau_t, tau_c)
+    thr = val_thresholds(vrecs, vcharts, tau_t)
     res = {"model": info["model"], "readings": args.readings, "n_checks": len(recs), "n_charts": len(charts),
-           "tau_table": tau_t, "tau_claim": tau_c, "curves": curves(recs, scored)}
+           "tau_table": tau_t, "tau_claim": tau_c, "curves": curves(recs, scored),
+           "val_table_thresholds": thr, "fixed_threshold_test": fixed_threshold(recs, scored, thr)}
     print(f"{info['model']}  checks={len(recs)}  tau table={tau_t} claim={tau_c}")
     for name, rows in res["curves"].items():
         for row in rows:
             if row["abstain"] in (0.0, 0.1, 0.2, 0.3):
                 print(f"  {name:6s} {row['check']:5s} abstain={row['abstain']:.2f}  false_alarm={row['false_alarm']:.3f}"
                       f"  caught={row['caught']:.3f}  balanced={row['balanced']:.3f}")
+    for a, row in res["fixed_threshold_test"].items():
+        print(f"  val threshold for {a}: {row}")
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(res, indent=2))

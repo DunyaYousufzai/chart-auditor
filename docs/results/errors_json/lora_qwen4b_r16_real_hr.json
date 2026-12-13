@@ -5,26 +5,26 @@
   "n_charts": 987,
   "n_cells": 13831,
   "cells": {
-    "ok": 0.6542,
-    "imprecise": 0.0357,
-    "far_off": 0.0453,
-    "magnitude": 0.013,
-    "series_mixup": 0.0416,
-    "row_shift": 0.0245,
+    "ok": 0.6618,
+    "imprecise": 0.0375,
+    "far_off": 0.0487,
+    "magnitude": 0.0123,
+    "series_mixup": 0.0524,
+    "row_shift": 0.0262,
     "cell_missing": 0.0005,
-    "row_missing": 0.1385,
-    "series_missing": 0.0466
+    "row_missing": 0.1181,
+    "series_missing": 0.0425
   },
   "charts_main_problem": {
-    "ok": 0.462,
-    "imprecise": 0.1104,
-    "far_off": 0.08,
-    "magnitude": 0.0152,
-    "series_mixup": 0.0578,
+    "ok": 0.465,
+    "imprecise": 0.1094,
+    "far_off": 0.0821,
+    "magnitude": 0.0142,
+    "series_mixup": 0.0689,
     "row_shift": 0.0355,
     "cell_missing": 0.001,
-    "row_missing": 0.1895,
-    "series_missing": 0.0486
+    "row_missing": 0.1824,
+    "series_missing": 0.0415
   },
   "cells_by": {
     "chart_type=h_bar": {
@@ -38,94 +38,93 @@
       "series_missing": 0.0413
     },
     "chart_type=line": {
-      "ok": 0.6035,
-      "imprecise": 0.0328,
-      "far_off": 0.05,
-      "magnitude": 0.0133,
-      "series_mixup": 0.0507,
-      "row_shift": 0.0266,
+      "ok": 0.6167,
+      "imprecise": 0.0351,
+      "far_off": 0.0547,
+      "magnitude": 0.0123,
+      "series_mixup": 0.0635,
+      "row_shift": 0.0293,
       "cell_missing": 0.0007,
-      "row_missing": 0.1781,
-      "series_missing": 0.0443
+      "row_missing": 0.1491,
+      "series_missing": 0.0385
     },
     "chart_type=v_bar": {
-      "ok": 0.7813,
-      "imprecise": 0.0413,
-      "far_off": 0.0275,
+      "ok": 0.7747,
+      "imprecise": 0.0415,
+      "far_off": 0.0278,
       "magnitude": 0.0135,
-      "series_mixup": 0.0195,
-      "row_shift": 0.0193,
+      "series_mixup": 0.0261,
+      "row_shift": 0.0187,
       "row_missing": 0.0443,
       "series_missing": 0.0534
     },
     "n_points=1-5": {
-      "ok": 0.7908,
-      "imprecise": 0.0387,
+      "ok": 0.7879,
+      "imprecise": 0.039,
       "far_off": 0.0395,
       "magnitude": 0.0072,
-      "series_mixup": 0.031,
+      "series_mixup": 0.0408,
       "row_shift": 0.0114,
-      "row_missing": 0.0526,
-      "series_missing": 0.0289
+      "row_missing": 0.0485,
+      "series_missing": 0.0258
     },
     "n_points=11-20": {
-      "ok": 0.5072,
-      "imprecise": 0.0193,
-      "far_off": 0.0386,
+      "ok": 0.529,
+      "imprecise": 0.0214,
+      "far_off": 0.0434,
       "magnitude": 0.0169,
-      "series_mixup": 0.0627,
-      "row_shift": 0.0356,
-      "row_missing": 0.2575,
-      "series_missing": 0.0621
+      "series_mixup": 0.0639,
+      "row_shift": 0.041,
+      "row_missing": 0.2289,
+      "series_missing": 0.0555
     },
     "n_points=6-10": {
-      "ok": 0.6478,
-      "imprecise": 0.0422,
-      "far_off": 0.0521,
-      "magnitude": 0.0145,
-      "series_mixup": 0.0374,
-      "row_shift": 0.0267,
+      "ok": 0.6545,
+      "imprecise": 0.0446,
+      "far_off": 0.0568,
+      "magnitude": 0.013,
+      "series_mixup": 0.0535,
+      "row_shift": 0.0276,
       "cell_missing": 0.0011,
-      "row_missing": 0.1292,
-      "series_missing": 0.0491
+      "row_missing": 0.1033,
+      "series_missing": 0.0458
     },
     "n_series=1": {
-      "ok": 0.6747,
-      "imprecise": 0.0334,
-      "far_off": 0.0343,
+      "ok": 0.7026,
+      "imprecise": 0.0348,
+      "far_off": 0.0385,
       "magnitude": 0.013,
-      "row_shift": 0.0227,
-      "row_missing": 0.2181,
-      "series_missing": 0.0037
+      "row_shift": 0.0251,
+      "row_missing": 0.1861
     },
     "n_series=2+": {
-      "ok": 0.6504,
-      "imprecise": 0.0361,
-      "far_off": 0.0474,
-      "magnitude": 0.013,
-      "series_mixup": 0.0493,
-      "row_shift": 0.0248,
+      "ok": 0.6542,
+      "imprecise": 0.0379,
+      "far_off": 0.0506,
+      "magnitude": 0.0122,
+      "series_mixup": 0.0621,
+      "row_shift": 0.0265,
       "cell_missing": 0.0006,
-      "row_missing": 0.1238,
-      "series_missing": 0.0545
+      "row_missing": 0.1055,
+      "series_missing": 0.0504
     },
     "value_labels=False": {
-      "ok": 0.6115,
-      "imprecise": 0.0406,
-      "far_off": 0.0523,
-      "magnitude": 0.0134,
-      "series_mixup": 0.046,
-      "row_shift": 0.0269,
+      "ok": 0.6213,
+      "imprecise": 0.0427,
+      "far_off": 0.0564,
+      "magnitude": 0.0125,
+      "series_mixup": 0.0586,
+      "row_shift": 0.029,
       "cell_missing": 0.0006,
-      "row_missing": 0.1603,
-      "series_missing": 0.0485
+      "row_missing": 0.1353,
+      "series_missing": 0.0435
     },
     "value_labels=True": {
-      "ok": 0.8493,
+      "ok": 0.8469,
       "imprecise": 0.0133,
       "far_off": 0.0137,
       "magnitude": 0.0113,
-      "series_mixup": 0.0218,
+      "series_mixup": 0.0242,
       "row_shift": 0.0137,
       "row_missing": 0.0391,
       "series_missing": 0.0379
@@ -146,23 +145,23 @@
   "false_alarms": {
     "tau": 0.05,
     "n_charts": 987,
-    "n_false_alarm": 384,
-    "rate": 0.3891,
+    "n_false_alarm": 404,
+    "rate": 0.4093,
     "main_cause": {
-      "ok": 0.0078,
-      "imprecise": 0.3333,
-      "far_off": 0.2552,
-      "magnitude": 0.0417,
-      "series_mixup": 0.2292,
-      "row_shift": 0.1328
+      "ok": 0.0074,
+      "imprecise": 0.3292,
+      "far_off": 0.2649,
+      "magnitude": 0.0371,
+      "series_mixup": 0.2252,
+      "row_shift": 0.1361
     },
     "any_flagged_cell": {
-      "ok": 0.0156,
-      "imprecise": 0.5755,
-      "far_off": 0.4714,
-      "magnitude": 0.0703,
-      "series_mixup": 0.3516,
-      "row_shift": 0.3672
+      "ok": 0.0198,
+      "imprecise": 0.5767,
+      "far_off": 0.4752,
+      "magnitude": 0.0668,
+      "series_mixup": 0.3515,
+      "row_shift": 0.3738
     }
   },
   "examples": {
@@ -182,9 +181,9 @@
       "arxiv_datikz_00013_141568",
       "arxiv_datikz_00005_061624",
       "arxiv_datikz_00008_093278",
+      "arxiv_datikz_00009_094357",
       "arxiv_datikz_00011_123728",
-      "arxiv_datikz_00005_052768",
-      "arxiv_datikz_00006_064191"
+      "arxiv_datikz_00005_052768"
     ],
     "far_off": [
       "arxiv_datikz_00007_082930",

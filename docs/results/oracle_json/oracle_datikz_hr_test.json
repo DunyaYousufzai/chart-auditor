@@ -134,15 +134,15 @@
       "k": 0.0,
       "s_max": null
     },
-    "f1": 0.7933333333333333,
+    "f1": 0.7906602254428341,
     "readings": "outputs/readings/lora_qwen4b_r16_real_hr_datikz_hr_test_n9.jsonl"
   },
   "breakdown": {
-    "false_alarm/reading": 276,
+    "false_alarm/reading": 272,
     "missed/checker_or_benchmark": 9,
     "missed/reading": 5,
-    "not_sure/checker_or_benchmark": 3,
-    "not_sure/reading": 31
+    "not_sure/checker_or_benchmark": 2,
+    "not_sure/reading": 17
   },
   "examples": {
     "reading": [
@@ -296,14 +296,6 @@
         "id": "arxiv_datikz_00005_054331",
         "label": "mismatch",
         "model": "match",
-        "oracle": "match",
-        "kind": "value",
-        "size": 0.02
-      },
-      {
-        "id": "arxiv_datikz_00007_076797",
-        "label": "mismatch",
-        "model": "not_sure",
         "oracle": "match",
         "kind": "value",
         "size": 0.02
