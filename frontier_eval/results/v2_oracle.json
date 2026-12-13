@@ -1,6 +1,6 @@
 {
-  "manifest": "outputs/frontier_eval/data/test_v2/manifest.jsonl",
-  "readings": "outputs/frontier_eval/readings/qwen4b_lora_ours_test.jsonl",
+  "manifest": "frontier_eval/data/test_v2/manifest.jsonl",
+  "readings": "frontier_eval/readings/qwen4b_lora_ours_test.jsonl",
   "subset": null,
   "oracle": true,
   "n_use": null,
