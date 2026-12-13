@@ -21,6 +21,12 @@ from tables import _is_num, parse_number
 
 SCALES = [1, 1000, 1e-3, 1e6, 1e-6, 100, 0.01]
 
+# Evaluator v2 (December 2026). A numeric x label read from the chart is paired with the nearest
+# numeric x label of the table when it is within X_TOL of the table's x range (and closer than half
+# the gap to the next x). Before, only the exact same number matched, so a reader that wrote x = 0.499
+# for 0.5, or a true table whose labels are LaTeX ("\\(\\displaystyle 4\\)"), lost the whole row.
+X_TOL = 0.02
+
 
 def norm(label):
     """'ResNet-50 ' -> 'resnet50', '2019.0' -> '2019'."""
@@ -36,16 +42,28 @@ def num_label(label):
     return parse_number(t) if t and _is_num(t) else None
 
 
-def match_names(chart_names, table_names, cutoff=0.6):
+def strip_latex(label):
+    """'\\(\\displaystyle 4\\)' or '$10^{3}$' -> '4' / '10^3': drop math delimiters and commands."""
+    s = str(label)
+    s = re.sub(r"\\[()\[\]]|\$", "", s)
+    s = re.sub(r"\\(displaystyle|textstyle|mathrm|mathbf|text|rm|bf)\b", "", s)
+    return s.replace("{", "").replace("}", "").strip()
+
+
+def match_names(chart_names, table_names, cutoff=0.6, x_tol=0.0):
     """Return {chart_name: table_name}. Exact (normalised) first, then fuzzy, one-to-one.
 
     Numeric labels (x values like 0.5 or 1e-3) match only the same number: norm() drops the
     dot, so "1.5" would equal "15" and fuzzy matching would pair "0.5" with "5".
+    x_tol > 0 (evaluator v2): LaTeX is stripped from numeric labels, and a numeric chart label
+    left over after exact matching is paired with the nearest table number if the distance is at
+    most x_tol x (range of the table's numbers) and less than half the gap to that number's neighbour.
     """
     out, used = {}, set()
-    tnum = {t: num_label(t) for t in table_names}
+    num = (lambda n: num_label(strip_latex(n))) if x_tol else num_label
+    tnum = {t: num(t) for t in table_names}
     for c in chart_names:
-        cv = num_label(c)
+        cv = num(c)
         if cv is None:
             continue
         for t, tv in tnum.items():
@@ -53,7 +71,22 @@ def match_names(chart_names, table_names, cutoff=0.6):
                 out[c] = t
                 used.add(t)
                 break
-    numeric = {c for c in chart_names if num_label(c) is not None}
+    if x_tol:
+        tv_all = sorted(v for v in tnum.values() if v is not None)
+        span = (tv_all[-1] - tv_all[0]) if len(tv_all) > 1 else abs(tv_all[0]) if tv_all else 0.0
+
+        def room(tv):  # half the gap to the nearest other table x
+            gaps = [abs(tv - v) for v in tv_all if v != tv]
+            return 0.5 * min(gaps) if gaps else float("inf")
+        cand = sorted((abs(num(c) - tv), c, t) for c in chart_names if c not in out and num(c) is not None
+                      for t, tv in tnum.items() if tv is not None and t not in used)
+        for d, c, t in cand:
+            if c in out or t in used:
+                continue
+            if d <= x_tol * span and d < room(tnum[t]):
+                out[c] = t
+                used.add(t)
+    numeric = {c for c in chart_names if num(c) is not None}
     table_names = [t for t in table_names if tnum[t] is None or t in used]
     chart_names = [c for c in chart_names if c not in numeric]
 
@@ -96,7 +129,7 @@ def _raw(label):
     return re.sub(r"\s+", " ", str(label).strip().lower())
 
 
-def orient(chart, ref):
+def orient(chart, ref, x_tol=0.0):
     """Return chart as is or transposed, whichever lines up better with ref.
 
     Qwen3-VL often writes categories as columns ("City | Zurich | Geneva" then
@@ -104,7 +137,8 @@ def orient(chart, ref):
     both orientations (plus a bonus when the shape matches) and keep the better one.
     """
     def score(c):
-        s = len(match_names(c.rows, ref.rows, cutoff=0.8)) + len(match_names(c.series, ref.series, cutoff=0.8))
+        s = (len(match_names(c.rows, ref.rows, cutoff=0.8, x_tol=x_tol))
+             + len(match_names(c.series, ref.series, cutoff=0.8, x_tol=x_tol)))
         if (len(c.rows), len(c.series)) == (len(ref.rows), len(ref.series)):
             s += 0.5
         return s
@@ -113,27 +147,55 @@ def orient(chart, ref):
     return t if score(t) > score(chart) else chart
 
 
-def align(chart, table):
+def align(chart, table, x_tol=0.0, by_value=False):
     """Pairs of (chart cell key, table cell key). chart and table are tables.Table.
 
     Series: by name; if both have the same number of series and names do not match
     (readers often write "series_1" or "Value"), we pair them by order.
     Rows: by name; if no row name matches and both have the same number of rows,
     by order (a reader may misread every label but still get the numbers).
+    x_tol    : tolerance for numeric x labels (see match_names); 0 = exact, as before v2.
+    by_value : for READING scores only (never for verdicts). Series left unmatched by name are
+               paired with the unmatched true series whose values they are closest to. The true
+               tables of many charts have no series names (series_1, series_2), and the old order
+               rule failed whenever the reader wrote one series more or less.
     """
-    col_map = match_names(chart.series, table.series)
-    if len(col_map) < min(len(chart.series), len(table.series)) and len(chart.series) == len(table.series):
-        col_map = dict(zip(chart.series, table.series))
-    row_map = match_names(chart.rows, table.rows)
+    row_map = match_names(chart.rows, table.rows, x_tol=x_tol)
     all_num = all(num_label(r) is not None for r in list(chart.rows) + list(table.rows))
     if not row_map and len(chart.rows) == len(table.rows) and not all_num:
         row_map = dict(zip(chart.rows, table.rows))
+    col_map = match_names(chart.series, table.series, x_tol=x_tol)
+    if by_value:
+        col_map.update(_pair_by_value(chart, table, row_map, col_map))
+    elif len(col_map) < min(len(chart.series), len(table.series)) and len(chart.series) == len(table.series):
+        col_map = dict(zip(chart.series, table.series))
 
     pairs = []
     for cr, tr in row_map.items():
         for cs, ts in col_map.items():
             pairs.append(((cr, cs), (tr, ts)))
     return pairs, row_map, col_map
+
+
+def _pair_by_value(chart, table, row_map, col_map):
+    """{chart series: table series} for series not matched by name, closest values first."""
+    cc, tc = chart.cells(), table.cells()
+    left_c = [s for s in chart.series if s not in col_map]
+    left_t = [s for s in table.series if s not in set(col_map.values())]
+    biggest = max((abs(v) for v in tc.values()), default=1.0) or 1.0
+    cand = []
+    for cs in left_c:
+        for ts in left_t:
+            gaps = [abs(cc[(cr, cs)] - tc[(tr, ts)]) / max(abs(tc[(tr, ts)]), 0.05 * biggest, 1e-12)
+                    for cr, tr in row_map.items() if (cr, cs) in cc and (tr, ts) in tc]
+            if gaps:
+                cand.append((statistics.median(gaps), cs, ts))
+    out, used = {}, set()
+    for _, cs, ts in sorted(cand, key=lambda x: x[0]):
+        if cs not in out and ts not in used:
+            out[cs] = ts
+            used.add(ts)
+    return out
 
 
 def find_scale(c_vals, t_vals):
@@ -159,7 +221,7 @@ def theil_sen(x, y):
 
 
 def compare(chart, table, spread=None, tau=0.05, k=0.0, s_max=None, floor=0.05,
-            use_scale=True, min_coverage=0.5, rel=None, calibrate=False, min_cells_rel=4):
+            use_scale=True, min_coverage=0.5, rel=None, calibrate=False, min_cells_rel=4, x_tol=X_TOL):
     """Check a chart table against a paper table.
 
     chart, table : tables.Table (chart = median of the readings)
@@ -172,14 +234,15 @@ def compare(chart, table, spread=None, tau=0.05, k=0.0, s_max=None, floor=0.05,
                    Used when the chart has at least min_cells_rel cells.
     calibrate    : first fit chart ~ a*table + b (Theil-Sen) and compare with the fitted values, so a
                    misread axis (all values off the same way) is not taken for a mismatch
+    x_tol        : tolerance on numeric x labels (evaluator v2; 0 = exact match, as in v1)
     Returns a dict the web page can show: verdict, note, differences, plus details.
     """
     spread = spread or {}
-    oriented = orient(chart, table)
+    oriented = orient(chart, table, x_tol)
     if oriented is not chart:  # transposed: the spread keys must follow
         spread = {(s, r): v for (r, s), v in spread.items()}
         chart = oriented
-    pairs, row_map, col_map = align(chart, table)
+    pairs, row_map, col_map = align(chart, table, x_tol=x_tol)
     cc, tc = chart.cells(), table.cells()
     pairs = [(a, b) for a, b in pairs if a in cc and b in tc]
 
