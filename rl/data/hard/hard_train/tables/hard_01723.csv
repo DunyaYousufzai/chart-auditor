@@ -1,0 +1,11 @@
+Method,Quantized,Method A,Proposed
+Naive,1561,1775,11
+Pruned,823,1320,524
+Heuristic,594,979,171
+Oracle,426,722,282
+Full,248,529,743
+Ours,230,383,718
+Exact,148,274,698
+Greedy,94,192,986
+Quantized,16,130,1316
+Baseline,126,84,890

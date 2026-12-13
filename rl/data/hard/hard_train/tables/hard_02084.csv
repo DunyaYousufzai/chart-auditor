@@ -1,0 +1,11 @@
+Method,Before,After
+Pruned,0.2513,0.2571
+Oracle,0.3718,0.4345
+Ours,0.4541,0.5407
+Full,0.4833,0.6004
+Exact,0.5181,0.6332
+Naive,0.5388,0.6631
+Greedy,0.5515,0.6806
+Heuristic,0.5464,0.6644
+Baseline,0.5548,0.6829
+Quantized,0.5538,0.6712

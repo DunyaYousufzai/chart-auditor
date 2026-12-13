@@ -1,0 +1,7 @@
+Method,Exact,Greedy
+Heuristic,-34.8,-15
+Quantized,-30,-20.8
+Ours,-20.7,-23
+Oracle,-15.4,-22.1
+Full,-21.9,-22.7
+Naive,-31.3,-28.9

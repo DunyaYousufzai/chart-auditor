@@ -1,0 +1,8 @@
+Method,series_1
+Baseline,1029
+Exact,1024
+Pruned,1000
+Quantized,905
+Naive,728
+Greedy,617
+Heuristic,587

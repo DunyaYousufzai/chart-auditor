@@ -1,5 +1,7 @@
 # Oracle: is the limit the reading or the checker?
 
+> **December 2026:** the numbers on this page were computed with evaluator v1. The JSON files next to it now hold the evaluator v2 numbers; [`EVALUATOR_V2.md`](EVALUATOR_V2.md) explains the change and lists old and new values, and `report/report_v2.pdf` uses the new ones.
+
 Question: when the system is wrong (above all the false alarms on charts that do match), is it because the
 model read badly or because the checker compares badly?
 

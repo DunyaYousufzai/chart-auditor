@@ -1,0 +1,5 @@
+Model,series_1
+MLP,351.44
+Transformer,493.68
+Random forest,883.72
+GRU,1503.27

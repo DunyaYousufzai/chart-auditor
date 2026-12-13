@@ -1,0 +1,11 @@
+Method,SVM,ViT
+Pruned,277,60
+Oracle,196,188
+Baseline,21,192
+Ours,59,134
+Full,236,171
+Quantized,290,315
+Exact,298,418
+Heuristic,313,392
+Greedy,297,346
+Naive,308,417

@@ -1,0 +1,13 @@
+Model,series_1
+Transformer,0.0455
+LSTM,0.035
+CNN,0.026
+XGBoost,0.0237
+GRU,0.0173
+SVM,0.0159
+ResNet,0.016
+Random forest,0.0168
+BERT,0.0144
+MLP,0.0132
+k-NN,0.0135
+ViT,0.0126

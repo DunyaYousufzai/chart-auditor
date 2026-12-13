@@ -1,5 +1,7 @@
 # Does the system know when it cannot read?
 
+> **December 2026:** the numbers on this page were computed with evaluator v1. The JSON files next to it now hold the evaluator v2 numbers; [`EVALUATOR_V2.md`](EVALUATOR_V2.md) explains the change and lists old and new values, and `report/report_v2.pdf` uses the new ones.
+
 Every chart is read 9 times (temperature 0.7). When the readings disagree, the model is unsure. Instead of
 giving a verdict anyway, the system can answer "not sure, check by hand" on the most doubtful checks
 (`src/abstain.py`). The model does not change and nothing costs more: the 9 readings already exist.

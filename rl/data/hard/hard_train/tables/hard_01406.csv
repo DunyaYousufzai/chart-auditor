@@ -1,0 +1,6 @@
+Method,Transformer,Oracle,Full,Heuristic
+Heuristic,15.5,50.5,125.8,144.4
+Exact,306.5,371.6,385.7,489.6
+Naive,691,730.1,806.5,868.3
+Ours,980.6,1009.9,1100,1174.7
+Pruned,1321.8,1377.1,1432.1,1480.5

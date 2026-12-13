@@ -1,0 +1,5 @@
+Model,Ours,Pruned,XGBoost
+CNN,312.76,67.11,231.62
+LSTM,343.68,592.61,301.86
+Transformer,558.91,784.47,534.66
+ResNet,1141.22,704.8,944.33

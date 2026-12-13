@@ -1,0 +1,4 @@
+Task,LSTM,k-NN,XGBoost
+Task A,0.65,0.28,0.29
+Task B,0.48,0.35,0.35
+Task C,0.31,0.57,0.61

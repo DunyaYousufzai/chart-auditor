@@ -228,3 +228,30 @@ def test_labels_that_differ_only_in_symbols():
         assert match_names(names, list(reversed(names))) == {n: n for n in names}
     t = Table("x", ["1.3B", "13B"], ["1", "3"], [[38.76, 42.97], [43.5, 51.82]])
     assert compare(t, t, tau=0.02)["verdict"] == "match"
+
+
+def test_evaluator_v2_x_tolerance():
+    # a reader writes 0.499 for 0.5, and the true table has LaTeX labels: v1 lost these rows
+    from checker import match_names
+    assert match_names(["0.499", "1", "2.02"], ["0.5", "1", "2"], x_tol=0.02) == {"0.499": "0.5", "1": "1", "2.02": "2"}
+    assert match_names(["4"], [r"\(\displaystyle 4\)"], x_tol=0.02) == {"4": r"\(\displaystyle 4\)"}
+    assert match_names(["0.499"], ["0.5"]) == {}                     # v1 behaviour kept when x_tol = 0
+    # never closer to a neighbour: x = 2.4 is not 2 when the next x is 3 ... but 2.6 is neither
+    assert match_names(["2.6"], ["1", "2", "3", "100"], x_tol=0.02) == {"2.6": "3"}
+    assert match_names(["1.5"], ["1", "2", "100"], x_tol=0.02) == {}
+    # the checker still sees a changed value at a tolerated x
+    chart = Table("x", ["y"], ["0.499", "1", "2"], [[10], [20], [30]])
+    table = Table("x", ["y"], ["0.5", "1", "2"], [[10], [20], [40]])
+    assert compare(chart, table)["verdict"] == "mismatch"
+
+
+def test_evaluator_v2_series_by_value_only_for_reading():
+    # true table has unnamed series; the reader wrote one series more: v1 paired nothing
+    from metrics import reading_scores
+    true = Table("x", ["series_1", "series_2"], ["1", "2", "3"], [[10, 50], [20, 60], [30, 70]])
+    read = Table("x", ["A", "B", "C"], ["1", "2", "3"], [[50, 10, 99], [60, 20, 99], [70, 30, 99]])
+    assert reading_scores(read, true)["cell_acc"] == 1.0
+    # the verdict never pairs series by value: a swapped series must stay a mismatch
+    paper = Table("x", ["A", "B"], ["1", "2", "3"], [[50, 10], [60, 20], [70, 30]])
+    chart = Table("x", ["A", "B"], ["1", "2", "3"], [[10, 50], [20, 60], [30, 70]])
+    assert compare(chart, paper)["verdict"] == "mismatch"

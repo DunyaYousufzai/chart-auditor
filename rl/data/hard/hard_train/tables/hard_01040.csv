@@ -1,0 +1,10 @@
+Task,LSTM,Exact
+Task A,0.758,0.689
+Task B,0.728,0.647
+Task C,0.55,0.606
+Task D,0.452,0.565
+Task E,0.659,0.524
+Task F,0.752,0.483
+Task G,0.759,0.441
+Task H,0.759,0.4
+Task I,0.759,0.359

@@ -1,0 +1,4 @@
+Dataset,series_1
+MNIST,0.0014
+COCO,0.0029
+IMDB,0.006

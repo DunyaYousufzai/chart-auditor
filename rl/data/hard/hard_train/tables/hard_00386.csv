@@ -1,0 +1,9 @@
+Model,Method B
+LSTM,53.38
+GRU,51.34
+ResNet,54.64
+XGBoost,64.93
+k-NN,64.65
+Transformer,70.64
+Random forest,77.45
+ViT,86.31

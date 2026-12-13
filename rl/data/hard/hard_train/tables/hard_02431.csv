@@ -1,0 +1,11 @@
+Model,series_1
+LSTM,-33
+Transformer,-27.3
+ViT,-26.8
+GRU,-23.3
+BERT,-19.4
+XGBoost,-17.4
+ResNet,-13.8
+MLP,-16.1
+SVM,-16
+k-NN,-14.7

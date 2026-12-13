@@ -1,0 +1,10 @@
+Dataset,series_1
+PubMed,-5.4
+CIFAR-100,-6.6
+ImageNet,-10.2
+CIFAR-10,-20.5
+COCO,-30.6
+VOC,-39.3
+MNIST,-41
+Cora,-41.4
+IMDB,-39.9

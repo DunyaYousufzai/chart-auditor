@@ -1,0 +1,6 @@
+Model,Naive,Quantized,Adam
+GRU,-30.7,-29.6,-29.9
+BERT,-31.7,-29.3,-27.8
+Random forest,-27.3,-25.1,-24.6
+k-NN,-19.4,-18.3,-14.1
+XGBoost,-4.6,-2.8,-0.1

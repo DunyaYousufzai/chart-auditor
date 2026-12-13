@@ -1,0 +1,7 @@
+Model,Baseline,Adam,Method C
+ResNet,563,332,782
+ViT,1006,299,590
+LSTM,591,428,573
+SVM,375,586,486
+Random forest,366,810,270
+BERT,366,1035,387

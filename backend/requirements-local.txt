@@ -1,0 +1,7 @@
+# Extra packages to run our model INSIDE the API (Mac Apple GPU, NVIDIA GPU or CPU). Install after requirements.txt:
+#   pip install -r backend/requirements.txt -r backend/requirements-local.txt
+# On a Mac the normal PyTorch from pip already includes the Apple GPU ("mps") support.
+torch
+torchvision
+transformers>=4.57
+accelerate

@@ -1,0 +1,6 @@
+Dataset,Baseline,SGD
+SVHN,-16.8,-21.7
+MNIST,-38.3,-42.5
+Fashion-MNIST,-41.2,-51.8
+Cora,-44.1,-55.6
+PubMed,-44.8,-57.7

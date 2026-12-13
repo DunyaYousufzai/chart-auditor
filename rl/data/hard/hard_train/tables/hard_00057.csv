@@ -1,0 +1,5 @@
+Scenario,LSTM,Method C,ViT
+Scenario 1,49.61,51.34,54
+Scenario 2,81.67,84.05,86.97
+Scenario 3,46.28,47.19,49.48
+Scenario 4,46.56,48.4,51.19

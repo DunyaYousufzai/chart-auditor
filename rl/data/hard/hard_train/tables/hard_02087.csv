@@ -1,0 +1,8 @@
+Method,k-NN,CNN,Method B,Method A
+Greedy,1.02,1.11,1.13,1.15
+Baseline,0.44,0.52,0.61,0.6
+Exact,0.21,0.32,0.26,0.26
+Ours,0.11,0.2,0.19,0.2
+Heuristic,0.08,0.16,0.17,0.16
+Naive,0.06,0.11,0.24,0.16
+Quantized,0.05,0.11,0.12,0.19

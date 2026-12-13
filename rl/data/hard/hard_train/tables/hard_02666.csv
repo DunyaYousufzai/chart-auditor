@@ -1,0 +1,4 @@
+Model,ViT,Adam
+k-NN,0.21,0.2
+Random forest,0.59,0.74
+ResNet,1.02,0.78

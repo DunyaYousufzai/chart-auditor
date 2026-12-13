@@ -15,7 +15,7 @@ Kinds
 check(claim, reading, true_table, tau) -> "match" (supported), "mismatch" (contradicted) or
 "not_sure" (the reading is missing the cells, or the evidence is inside the tolerance).
 """
-from checker import align, num_label, orient
+from checker import X_TOL, align, num_label, orient
 from tables import fmt_number
 
 MIN_GAP = 0.10   # a false claim must be wrong by at least this much (relative), so it is a clear error
@@ -119,8 +119,8 @@ def map_reading(reading, true_table):
     """{(true row, true series): value read} using the checker's own alignment."""
     if reading is None:
         return {}
-    reading = orient(reading, true_table)
-    pairs, _, _ = align(reading, true_table)
+    reading = orient(reading, true_table, X_TOL)
+    pairs, _, _ = align(reading, true_table, x_tol=X_TOL)  # evaluator v2: x tolerance, series by name only
     cells = reading.cells()
     return {b: cells[a] for a, b in pairs if a in cells}
 

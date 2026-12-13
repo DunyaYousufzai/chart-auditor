@@ -1,0 +1,5 @@
+Model,series_1
+GRU,127052
+BERT,215803
+Random forest,304554
+Transformer,393305

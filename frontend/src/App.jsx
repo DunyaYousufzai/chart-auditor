@@ -1,11 +1,12 @@
-import { useState } from "react"
+import { useCallback, useState } from "react"
+import { postForm } from "./api"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
 import UploadBox from "./components/UploadBox"
 import ResultCard from "./components/ResultCard"
-
-// Address of the backend (FastAPI). Set VITE_API_URL when it runs somewhere else.
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000"
+import LatexFlow from "./components/LatexFlow"
+import ReaderBadge from "./components/ReaderBadge"
+import ReadingsPicker from "./components/ReadingsPicker"
 
 const STEPS = [
   {
@@ -23,6 +24,12 @@ const STEPS = [
 ]
 
 function App() {
+  const [mode, setMode] = useState("image") // "image" = chart picture + CSV, "latex" = a paper's LaTeX source
+  const [readings, setReadings] = useState(9) // how many times the model reads a chart
+  // when the backend tells us its default (3 on a laptop, 9 with a GPU), use it
+  const onInfo = useCallback((info) => {
+    if (info.default_readings) setReadings(info.default_readings <= 3 ? 3 : 9)
+  }, [])
   const [chartFile, setChartFile] = useState(null)
   const [chartUrl, setChartUrl] = useState(null)
   const [tableFile, setTableFile] = useState(null)
@@ -55,13 +62,11 @@ function App() {
     const form = new FormData()
     form.append("chart", chartFile)
     form.append("table", tableFile)
+    form.append("readings", readings)
     try {
-      const res = await fetch(`${API_URL}/check`, { method: "POST", body: form })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.detail || `The server answered ${res.status}.`)
-      setResult(data)
+      setResult(await postForm("/check", form))
     } catch (e) {
-      setError(e.message === "Failed to fetch" ? `Cannot reach the server at ${API_URL}.` : e.message)
+      setError(e.message)
     } finally {
       setLoading(false)
     }
@@ -79,79 +84,105 @@ function App() {
             Do your chart and your table tell the same story?
           </h1>
           <p className="mt-5 max-w-xl text-lg text-ink/70">
-            Upload a bar or line chart and the table it comes from. We read the
-            numbers off the picture and compare them with the table.
+            Upload a bar or line chart and the table it comes from, or the LaTeX source of a
+            paper. We read the numbers off the picture and compare them with the table.
           </p>
+          <ReaderBadge onInfo={onInfo} />
         </section>
 
         <section id="tool" className="mx-auto max-w-5xl px-6">
-          <div className="grid gap-4 md:grid-cols-2">
-            <UploadBox
-              title="1. Chart image"
-              hint="PNG or JPG"
-              accept="image/*"
-              fileName={chartFile?.name}
-              onFile={handleChart}
-            />
-            <UploadBox
-              title="2. Table"
-              hint="CSV file"
-              accept=".csv"
-              fileName={tableFile?.name}
-              onFile={handleTable}
-            />
-          </div>
-
-          {(chartUrl || tableRows.length > 0) && (
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <div className="rounded-lg border border-rule bg-white p-4">
-                {chartUrl && (
-                  <img src={chartUrl} alt="Your chart" className="mx-auto max-h-80" />
-                )}
-              </div>
-              <div className="overflow-auto rounded-lg border border-rule bg-white p-4">
-                <table className="w-full text-left text-sm tabular-nums">
-                  <tbody>
-                    {tableRows.map((row, i) => (
-                      <tr
-                        key={i}
-                        className={i === 0 ? "border-b border-rule font-semibold" : ""}
-                      >
-                        {row.map((cell, j) => (
-                          <td key={j} className="py-1 pr-4">
-                            {cell}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+          <div role="tablist" className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex gap-2">
+              {[["image", "Image + CSV"], ["latex", "LaTeX file"]].map(([key, label]) => (
+                <button
+                  key={key}
+                  role="tab"
+                  aria-selected={mode === key}
+                  onClick={() => setMode(key)}
+                  className={`rounded-full border px-5 py-2 text-sm font-semibold ${
+                    mode === key ? "border-ink bg-ink text-white" : "border-ink/20 bg-white hover:border-cobalt"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
-          )}
-
-          <div className="mt-6 flex items-center gap-4">
-            <button
-              onClick={handleCheck}
-              disabled={!ready || loading}
-              className="rounded-lg bg-ink px-6 py-2.5 font-semibold text-white hover:bg-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt disabled:cursor-not-allowed disabled:bg-ink/25"
-            >
-              {loading ? "Checking..." : "3. Check"}
-            </button>
-            {!ready && (
-              <p className="text-sm text-ink/60">Choose both files to continue.</p>
-            )}
+            <ReadingsPicker value={readings} onChange={setReadings} />
           </div>
 
-          {error && (
-            <p className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-              {error}
-            </p>
-          )}
+          {mode === "latex" && <LatexFlow readings={readings} />}
 
-          {result && (
-            <div className="mt-6">
-              <ResultCard result={result} />
+          {mode === "image" && (
+            <div>
+          <div className="grid gap-4 md:grid-cols-2">
+              <UploadBox
+                title="1. Chart image"
+                hint="PNG or JPG"
+                accept="image/*"
+                fileName={chartFile?.name}
+                onFile={handleChart}
+              />
+              <UploadBox
+                title="2. Table"
+                hint="CSV file"
+                accept=".csv"
+                fileName={tableFile?.name}
+                onFile={handleTable}
+              />
+            </div>
+  
+            {(chartUrl || tableRows.length > 0) && (
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div className="rounded-lg border border-rule bg-white p-4">
+                  {chartUrl && (
+                    <img src={chartUrl} alt="Your chart" className="mx-auto max-h-80" />
+                  )}
+                </div>
+                <div className="overflow-auto rounded-lg border border-rule bg-white p-4">
+                  <table className="w-full text-left text-sm tabular-nums">
+                    <tbody>
+                      {tableRows.map((row, i) => (
+                        <tr
+                          key={i}
+                          className={i === 0 ? "border-b border-rule font-semibold" : ""}
+                        >
+                          {row.map((cell, j) => (
+                            <td key={j} className="py-1 pr-4">
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+  
+            <div className="mt-6 flex items-center gap-4">
+              <button
+                onClick={handleCheck}
+                disabled={!ready || loading}
+                className="rounded-lg bg-ink px-6 py-2.5 font-semibold text-white hover:bg-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt disabled:cursor-not-allowed disabled:bg-ink/25"
+              >
+                {loading ? "Checking..." : "3. Check"}
+              </button>
+              {!ready && (
+                <p className="text-sm text-ink/60">Choose both files to continue.</p>
+              )}
+            </div>
+  
+            {error && (
+              <p className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                {error}
+              </p>
+            )}
+  
+            {result && (
+              <div className="mt-6">
+                <ResultCard result={result} />
+              </div>
+            )}
             </div>
           )}
         </section>

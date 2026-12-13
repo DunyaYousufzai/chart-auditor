@@ -1,0 +1,7 @@
+Model,series_1
+Random forest,94612
+LSTM,385137
+CNN,597584
+BERT,752936
+Transformer,866538
+SVM,949610

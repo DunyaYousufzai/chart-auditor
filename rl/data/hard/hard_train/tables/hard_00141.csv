@@ -1,0 +1,11 @@
+Model,ResNet,Method C
+GRU,55.67,57
+Transformer,60.57,62.36
+ResNet,64.15,64.67
+Random forest,67.25,67.43
+k-NN,69.13,69.79
+BERT,71.2,72.13
+MLP,71.99,72.97
+LSTM,73.43,74.73
+CNN,73.62,74.5
+ViT,74.34,75.82

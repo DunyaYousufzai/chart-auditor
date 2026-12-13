@@ -1,0 +1,4 @@
+Method,ViT
+Greedy,0.00702
+Quantized,0.00627
+Oracle,0.00096

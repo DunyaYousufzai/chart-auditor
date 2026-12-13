@@ -1,0 +1,7 @@
+Method,series_1,series_2,series_3
+Oracle,861,341,326
+Exact,1380,598,309
+Greedy,1442,855,321
+Heuristic,1662,1113,424
+Naive,1705,1370,1053
+Pruned,1846,1627,1438

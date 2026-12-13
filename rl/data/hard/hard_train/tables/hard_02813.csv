@@ -1,0 +1,7 @@
+Model,ResNet,Adam
+LSTM,181.9,704.2
+k-NN,227.1,686.8
+XGBoost,313.1,630.7
+ViT,549.9,533.6
+ResNet,712.6,394
+GRU,800.8,211.1

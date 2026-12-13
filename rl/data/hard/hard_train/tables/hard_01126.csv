@@ -1,0 +1,6 @@
+Dataset,Method B,Transformer
+IMDB,0.26,0.64
+Fashion-MNIST,0.3,0.61
+SST-2,0.41,0.52
+VOC,0.49,0.37
+ImageNet,0.57,0.29

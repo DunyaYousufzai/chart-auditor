@@ -1,0 +1,8 @@
+Dataset,series_1
+VOC,0.52
+Cora,0.54
+COCO,0.62
+CIFAR-10,0.74
+SST-2,0.8
+ImageNet,0.81
+SVHN,0.81

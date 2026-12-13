@@ -1,0 +1,8 @@
+Model,N=64
+CNN,0.4186
+SVM,0.4798
+MLP,0.541
+Random forest,0.5953
+GRU,0.6546
+ViT,0.7171
+ResNet,0.7817

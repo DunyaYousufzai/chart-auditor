@@ -3,6 +3,7 @@
   "readings": "outputs/readings/lora_qwen4b_r16_real_datikz_hr_test_n9.jsonl",
   "subset": null,
   "oracle": false,
+  "n_use": null,
   "model": "outputs/lora/qwen4b_r16_real/merged",
   "seconds_per_chart": 0.6499473150962586,
   "n_charts": 987,
@@ -14,30 +15,30 @@
       "no_error_passed": 0.486,
       "false_alarm": 0.514,
       "caught_by_kind": {
-        "decimal": 0.906,
-        "dup_series": 0.949,
-        "rank_flip": 0.936,
-        "stale": 0.7,
-        "swap": 0.927,
-        "value": 0.762
+        "decimal": 0.925,
+        "dup_series": 0.96,
+        "rank_flip": 0.947,
+        "stale": 0.72,
+        "swap": 0.946,
+        "value": 0.78
       },
-      "caught_macro": 0.863,
-      "balanced": 0.675,
+      "caught_macro": 0.88,
+      "balanced": 0.683,
       "n_no_error": 1069,
       "n_error": 9991
     },
     "claim": {
-      "no_error_passed": 0.759,
-      "false_alarm": 0.241,
+      "no_error_passed": 0.769,
+      "false_alarm": 0.231,
       "caught_by_kind": {
-        "above": 0.885,
-        "above_at": 0.753,
-        "max": 0.833,
-        "trend": 0.849,
-        "value": 0.818
+        "above": 0.89,
+        "above_at": 0.762,
+        "max": 0.839,
+        "trend": 0.872,
+        "value": 0.835
       },
-      "caught_macro": 0.828,
-      "balanced": 0.793,
+      "caught_macro": 0.839,
+      "balanced": 0.804,
       "n_no_error": 5900,
       "n_error": 5892
     }
@@ -45,128 +46,128 @@
   "by_kind": {
     "claim/above/match": {
       "n": 355,
-      "ok": 0.859,
-      "not_sure": 0.082
+      "ok": 0.865,
+      "not_sure": 0.076
     },
     "claim/above/mismatch": {
       "n": 355,
-      "ok": 0.885,
-      "not_sure": 0.082
+      "ok": 0.89,
+      "not_sure": 0.076
     },
     "claim/above_at/match": {
       "n": 1528,
-      "ok": 0.782,
-      "not_sure": 0.185
+      "ok": 0.793,
+      "not_sure": 0.174
     },
     "claim/above_at/mismatch": {
       "n": 1528,
-      "ok": 0.753,
-      "not_sure": 0.185
+      "ok": 0.762,
+      "not_sure": 0.174
     },
     "claim/max/match": {
       "n": 1108,
-      "ok": 0.837,
-      "not_sure": 0.133
+      "ok": 0.845,
+      "not_sure": 0.124
     },
     "claim/max/mismatch": {
       "n": 1101,
-      "ok": 0.833,
-      "not_sure": 0.144
+      "ok": 0.839,
+      "not_sure": 0.134
     },
     "claim/trend/match": {
       "n": 895,
-      "ok": 0.849,
-      "not_sure": 0.136
+      "ok": 0.872,
+      "not_sure": 0.113
     },
     "claim/trend/mismatch": {
       "n": 895,
-      "ok": 0.849,
-      "not_sure": 0.136
+      "ok": 0.872,
+      "not_sure": 0.113
     },
     "claim/value/0.05/mismatch": {
       "n": 695,
-      "ok": 0.799,
-      "not_sure": 0.131
+      "ok": 0.812,
+      "not_sure": 0.114
     },
     "claim/value/0.1/mismatch": {
       "n": 642,
-      "ok": 0.824,
-      "not_sure": 0.164
+      "ok": 0.847,
+      "not_sure": 0.14
     },
     "claim/value/0.25/mismatch": {
       "n": 676,
-      "ok": 0.833,
-      "not_sure": 0.163
+      "ok": 0.846,
+      "not_sure": 0.146
     },
     "claim/value/match": {
       "n": 2014,
-      "ok": 0.641,
-      "not_sure": 0.152
+      "ok": 0.648,
+      "not_sure": 0.133
     },
     "table/decimal/mismatch": {
       "n": 987,
-      "ok": 0.906,
-      "not_sure": 0.076
+      "ok": 0.925,
+      "not_sure": 0.056
     },
     "table/dup_series/mismatch": {
       "n": 550,
-      "ok": 0.949,
-      "not_sure": 0.049
+      "ok": 0.96,
+      "not_sure": 0.038
     },
     "table/match/match": {
       "n": 987,
-      "ok": 0.501,
-      "not_sure": 0.082
+      "ok": 0.502,
+      "not_sure": 0.065
     },
     "table/rank_flip/mismatch": {
       "n": 639,
-      "ok": 0.936,
-      "not_sure": 0.05
+      "ok": 0.947,
+      "not_sure": 0.039
     },
     "table/rescaled/match": {
       "n": 82,
-      "ok": 0.317,
+      "ok": 0.305,
       "not_sure": 0.085
     },
     "table/stale/0.02/mismatch": {
       "n": 987,
-      "ok": 0.508,
-      "not_sure": 0.078
+      "ok": 0.528,
+      "not_sure": 0.059
     },
     "table/stale/0.05/mismatch": {
       "n": 987,
-      "ok": 0.893,
-      "not_sure": 0.07
+      "ok": 0.913,
+      "not_sure": 0.051
     },
     "table/swap/mismatch": {
       "n": 906,
-      "ok": 0.927,
-      "not_sure": 0.068
+      "ok": 0.946,
+      "not_sure": 0.049
     },
     "table/value/0.02/mismatch": {
       "n": 987,
-      "ok": 0.422,
-      "not_sure": 0.082
+      "ok": 0.439,
+      "not_sure": 0.065
     },
     "table/value/0.05/mismatch": {
       "n": 987,
-      "ok": 0.676,
-      "not_sure": 0.078
+      "ok": 0.693,
+      "not_sure": 0.061
     },
     "table/value/0.1/mismatch": {
       "n": 987,
-      "ok": 0.902,
-      "not_sure": 0.074
+      "ok": 0.919,
+      "not_sure": 0.057
     },
     "table/value/0.25/mismatch": {
       "n": 987,
-      "ok": 0.903,
-      "not_sure": 0.076
+      "ok": 0.922,
+      "not_sure": 0.058
     },
     "table/value/0.5/mismatch": {
       "n": 987,
-      "ok": 0.907,
-      "not_sure": 0.073
+      "ok": 0.925,
+      "not_sure": 0.056
     }
   }
 }

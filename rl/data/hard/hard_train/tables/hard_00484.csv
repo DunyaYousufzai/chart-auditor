@@ -1,0 +1,9 @@
+Method,LSTM
+Greedy,-28
+Pruned,-27.7
+Ours,-26.6
+Quantized,-23
+Exact,-15.5
+Oracle,-8.8
+Naive,-6
+Full,-5.2

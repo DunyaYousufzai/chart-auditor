@@ -1,0 +1,10 @@
+Method,=5,=10
+Full,-46.9,-42.8
+Heuristic,-47.2,-42.7
+Quantized,-45.2,-41.6
+Naive,-39.6,-43.7
+Baseline,-35.9,-39.6
+Pruned,-31.4,-32.3
+Greedy,-24.6,-21.5
+Exact,-18.4,-18
+Oracle,-9.8,-15.7

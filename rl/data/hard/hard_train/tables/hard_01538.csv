@@ -1,0 +1,5 @@
+Method,ResNet
+Pruned,0.17
+Greedy,0.68
+Full,1.11
+Heuristic,1.11

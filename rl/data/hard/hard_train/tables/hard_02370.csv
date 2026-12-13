@@ -1,0 +1,5 @@
+Dataset,Static,Dynamic
+Cora,0.097,0.152
+SST-2,0.141,0.158
+COCO,0.318,0.371
+PubMed,0.702,0.754

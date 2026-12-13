@@ -1,0 +1,5 @@
+Model,series_1
+ResNet,58.4
+ViT,81.2
+CNN,43.4
+BERT,40.4

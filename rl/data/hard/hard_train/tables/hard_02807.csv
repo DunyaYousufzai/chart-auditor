@@ -1,0 +1,4 @@
+Model,T=2,T=4
+MLP,0.3,0.34
+Random forest,0.36,0.64
+XGBoost,0.69,0.88

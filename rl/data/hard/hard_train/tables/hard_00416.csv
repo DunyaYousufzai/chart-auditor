@@ -1,0 +1,7 @@
+Number of supply and demand offers,ResNet,Oracle,Greedy,Random forest
+1,40,59,52,66
+10,117,126,132,129
+100,152,163,169,177
+1000,102,126,124,134
+10000,41,39,55,63
+100000,5,13,22,29

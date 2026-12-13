@@ -1,0 +1,4 @@
+Dataset,Method C,Oracle
+COCO,0.81,0.82
+Cora,0.27,0.27
+MNIST,0.06,0.08

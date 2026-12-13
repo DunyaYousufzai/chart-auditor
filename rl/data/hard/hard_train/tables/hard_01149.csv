@@ -1,0 +1,6 @@
+Region,Baseline,XGBoost
+North,0.109,1.059
+Coast,0.097,0.507
+Alps,0.329,0.353
+Plains,0.557,0.329
+East,1.023,0.302

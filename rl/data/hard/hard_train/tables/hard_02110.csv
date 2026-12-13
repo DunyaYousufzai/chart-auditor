@@ -1,0 +1,4 @@
+Method,T=0.5,T=5,T=32
+Heuristic,6,36,58
+Greedy,225,325,386
+Baseline,1103,1190,1248

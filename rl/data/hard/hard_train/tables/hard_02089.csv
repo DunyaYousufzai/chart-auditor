@@ -1,0 +1,7 @@
+Dataset,series_1
+CIFAR-10,223.95
+MNIST,446.41
+ImageNet,532.61
+Fashion-MNIST,466.54
+PubMed,615.85
+SST-2,949.19

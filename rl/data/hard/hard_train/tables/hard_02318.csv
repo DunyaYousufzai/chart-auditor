@@ -1,0 +1,8 @@
+Dataset,Before,After
+PubMed,5,89
+ImageNet,17,255
+MNIST,57,221
+SST-2,125,221
+IMDB,247,414
+VOC,395,541
+Fashion-MNIST,577,487

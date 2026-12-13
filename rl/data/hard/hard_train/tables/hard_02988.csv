@@ -1,0 +1,11 @@
+Model,=2,=8
+BERT,54.1,51.3
+k-NN,56.9,54.9
+Transformer,59.7,62
+LSTM,62.5,69.9
+Random forest,65.3,76.7
+MLP,68.1,79.9
+SVM,70.9,80.8
+XGBoost,73.7,81.4
+ResNet,76.5,81.7
+GRU,79.3,81.3

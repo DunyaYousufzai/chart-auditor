@@ -29,7 +29,7 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from checker import align, compare, find_scale, orient
+from checker import X_TOL, align, compare, find_scale, orient
 from ensemble import combine
 from tables import from_csv, parse_model_output
 
@@ -43,8 +43,8 @@ def classify(read, true, tol=0.05, coarse=0.15):
     tc = true.cells()
     if read is None or not read.rows or not read.series:
         return {k: "unparsed" for k in tc}
-    read = orient(read, true)
-    pairs, row_map, col_map = align(read, true)
+    read = orient(read, true, X_TOL)
+    pairs, row_map, col_map = align(read, true, x_tol=X_TOL, by_value=True)  # evaluator v2
     rc = read.cells()
     got = {b: rc[a] for a, b in pairs if a in rc}
     biggest = max((abs(v) for v in tc.values()), default=1.0) or 1.0

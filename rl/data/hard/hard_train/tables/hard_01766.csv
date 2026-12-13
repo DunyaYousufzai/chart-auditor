@@ -1,0 +1,9 @@
+Scenario,ViT,Method B,Random forest
+Scenario 1,43.4,74.9,41.9
+Scenario 2,59.1,56.9,48.1
+Scenario 3,67.6,47,54.4
+Scenario 4,71.3,41.6,60.6
+Scenario 5,73.5,38.6,66.9
+Scenario 6,75.5,37,73.1
+Scenario 7,75.6,36.1,79.3
+Scenario 8,76.6,35.6,85.6

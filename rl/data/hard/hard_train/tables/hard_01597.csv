@@ -1,0 +1,4 @@
+Dataset,series_1
+SVHN,0.368
+MNIST,0.622
+SST-2,0.874

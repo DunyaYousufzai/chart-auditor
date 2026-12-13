@@ -1,0 +1,6 @@
+Dataset,BERT,Method C
+Cora,0.431,0.212
+MNIST,0.714,0.327
+PubMed,1.051,0.629
+VOC,1.34,1.001
+IMDB,1.697,1.429

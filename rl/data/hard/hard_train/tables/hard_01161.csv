@@ -1,0 +1,4 @@
+Scenario,Quantized,Greedy,Pruned,k-NN
+Scenario 1,0.01329,0.00657,0.02191,0.00084
+Scenario 2,0.0074,0.01968,0.01114,0.01161
+Scenario 3,0.00151,0.00186,0.00037,0.0235

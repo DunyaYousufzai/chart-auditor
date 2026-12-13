@@ -17,7 +17,7 @@ models/
 *.safetensors
 *.bin
 *.gguf
-
+ chart-auditor-model/
 # Frontend
 frontend/node_modules/
 frontend/dist/

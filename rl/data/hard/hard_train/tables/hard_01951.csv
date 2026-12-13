@@ -1,0 +1,8 @@
+Dataset,series_1
+Cora,55.19
+IMDB,66.43
+VOC,67.25
+Fashion-MNIST,67.07
+SST-2,82.02
+COCO,96.43
+CIFAR-10,89.9

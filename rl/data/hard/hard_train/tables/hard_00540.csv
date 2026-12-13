@@ -1,0 +1,11 @@
+Method,series_1
+Heuristic,1706443
+Naive,1605813
+Greedy,1185188
+Oracle,566104
+Full,590388
+Baseline,1218144
+Ours,1617054
+Exact,1707900
+Pruned,1716578
+Quantized,1716942

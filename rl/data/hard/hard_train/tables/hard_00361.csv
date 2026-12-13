@@ -1,0 +1,4 @@
+Scenario,Heuristic,SVM,Method B,Exact
+Scenario 1,0.003,0.0065,0.0069,0.0163
+Scenario 2,0.0152,0.0321,0.0158,0.03
+Scenario 3,0.0339,0.0412,0.0393,0.0408

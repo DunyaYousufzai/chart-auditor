@@ -1,0 +1,11 @@
+Dataset,Train,Test
+MNIST,-48.1,-7.2
+CIFAR-10,-31,-22.6
+SVHN,-21.1,-32
+SST-2,-15.4,-37.8
+CIFAR-100,-12.1,-41.4
+Fashion-MNIST,-10.2,-43.6
+COCO,-9.1,-45
+ImageNet,-8.4,-45.8
+PubMed,-8.1,-46.3
+VOC,-7.9,-46.7

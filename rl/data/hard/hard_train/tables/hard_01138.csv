@@ -1,0 +1,7 @@
+Method,Pruned,Method C,Method A
+Pruned,-10.6,-32.7,-33.6
+Greedy,-11,-30.6,-33
+Ours,-13.8,-17.3,-30.8
+Heuristic,-28.9,-21.9,-26.9
+Naive,-20.9,-3.9,-21.2
+Full,-11,-9.1,-13.4

@@ -1,0 +1,9 @@
+Model,Ours,Method C
+SVM,0.256,1.53
+CNN,0.282,1.358
+k-NN,0.359,1.208
+ViT,0.486,1.091
+ResNet,0.664,0.95
+Transformer,0.892,0.818
+BERT,1.171,0.716
+XGBoost,1.499,0.523

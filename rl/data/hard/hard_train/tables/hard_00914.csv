@@ -1,0 +1,5 @@
+Method,Full,Pruned
+Heuristic,178,181
+Baseline,92,99
+Ours,46,52
+Quantized,15,23

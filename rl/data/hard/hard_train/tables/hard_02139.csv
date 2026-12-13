@@ -1,0 +1,8 @@
+Dataset,series_1
+COCO,34.8
+SVHN,50.2
+PubMed,41.2
+CIFAR-100,59.3
+Fashion-MNIST,71.8
+IMDB,63.3
+ImageNet,83.7

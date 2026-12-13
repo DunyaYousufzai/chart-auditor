@@ -1,0 +1,10 @@
+Model,series_1
+k-NN,23.7
+LSTM,150.18
+Transformer,242.49
+ViT,313.38
+MLP,378.83
+Random forest,430.15
+GRU,477.23
+SVM,493.33
+XGBoost,521.78

@@ -1,0 +1,4 @@
+Model,k-NN,ViT
+ResNet,0.66,0.48
+MLP,0.86,0.63
+CNN,0.95,0.97
