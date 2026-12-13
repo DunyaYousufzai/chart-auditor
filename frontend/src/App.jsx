@@ -10,15 +10,15 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000"
 const STEPS = [
   {
     title: "Read the chart",
-    text: "A small vision model writes the chart as a table. It reads the chart several times and checks how much its readings differ.",
+    text: "A small vision model writes the chart as a table. It reads the chart 9 times, keeps the middle value of each cell and measures how much the readings differ.",
   },
   {
     title: "Compare with your table",
-    text: "A short Python program matches the labels and compares every pair of numbers. Exact arithmetic, no guessing.",
+    text: "A short Python program matches the labels, finds the unit and compares every pair of numbers. A gap above 5 % is flagged.",
   },
   {
     title: "Give a verdict",
-    text: "Match, possible mismatch, or not sure. When the chart is hard to read, we allow a bigger gap before we raise a flag.",
+    text: "Match, possible mismatch, or not sure. When the 9 readings disagree too much on the values that decide, we answer not sure instead of guessing.",
   },
 ]
 

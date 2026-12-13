@@ -1,7 +1,7 @@
 const MEANINGS = [
   { dot: "bg-green-400", name: "Match", text: "The chart and the table agree." },
   { dot: "bg-red-400", name: "Possible mismatch", text: "Please check this by hand." },
-  { dot: "bg-amber-400", name: "Not sure", text: "The chart was too hard to read." },
+  { dot: "bg-amber-400", name: "Not sure", text: "The readings disagree too much, or too little of the table was found on the chart." },
 ]
 
 function Footer() {
