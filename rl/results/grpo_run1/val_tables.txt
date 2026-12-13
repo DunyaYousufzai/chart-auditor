@@ -1,0 +1,45 @@
+### before (9 readings, median)
+group                            charts  median ok%  1 reading ok%  value wrong  row missing  series missing
+all                                 100        65.4           63.0         18.3          9.9             6.4
+bars                                 37        80.7           79.8          9.8          3.5             6.1
+lines                                63        60.7           57.9         20.9         11.9             6.5
+numbers printed                      23        80.6           81.4          4.4          5.3             9.7
+no numbers printed                   77        62.9           60.0         20.6         10.6             5.9
+11+ points                           17        53.0           49.2         18.4         21.1             7.5
+lines, no numbers, 11+ points        16        51.8           47.9         18.8         21.6             7.7
+### step100 (9 readings, median)
+group                            charts  median ok%  1 reading ok%  value wrong  row missing  series missing
+all                                 100        71.0           67.5         15.8          7.3             5.9
+bars                                 37        81.8           81.7          8.6          3.5             6.1
+lines                                63        67.8           63.2         17.9          8.5             5.8
+numbers printed                      23        84.0           83.0          2.9          3.4             9.7
+no numbers printed                   77        69.0           65.0         17.8          8.0             5.2
+11+ points                           17        62.0           53.7         15.0         15.4             7.5
+lines, no numbers, 11+ points        16        61.0           52.5         15.4         15.8             7.7
+### step150 (9 readings, median)
+group                            charts  median ok%  1 reading ok%  value wrong  row missing  series missing
+all                                 100        68.5           68.1         19.3          7.0             5.2
+bars                                 37        81.3           81.0         11.2          1.4             6.1
+lines                                63        64.6           64.1         21.8          8.7             4.9
+numbers printed                      23        84.0           83.3          6.3          0.0             9.7
+no numbers printed                   77        66.0           65.6         21.4          8.1             4.5
+11+ points                           17        57.8           55.7         20.0         14.6             7.5
+lines, no numbers, 11+ points        16        56.7           54.6         20.6         15.0             7.7
+### step200 (9 readings, median)
+group                            charts  median ok%  1 reading ok%  value wrong  row missing  series missing
+all                                 100        68.4           68.3         19.3          8.0             4.4
+bars                                 37        80.1           80.6          9.8          4.0             6.1
+lines                                63        64.8           64.6         22.1          9.2             3.9
+numbers printed                      23        84.0           83.7          6.3          0.0             9.7
+no numbers printed                   77        65.8           65.8         21.3          9.3             3.5
+11+ points                           17        57.4           57.3         22.1         15.4             5.0
+lines, no numbers, 11+ points        16        56.3           56.2         22.7         15.8             5.1
+### step250 (9 readings, median)
+group                            charts  median ok%  1 reading ok%  value wrong  row missing  series missing
+all                                 100        67.1           65.1         23.6          4.9             4.4
+bars                                 37        79.5           79.2         10.4          4.0             6.1
+lines                                63        63.3           60.8         27.7          5.2             3.9
+numbers printed                      23        83.5           83.7          6.3          0.5             9.7
+no numbers printed                   77        64.4           62.1         26.4          5.6             3.5
+11+ points                           17        58.5           53.6         29.4          7.1             5.0
+lines, no numbers, 11+ points        16        57.4           52.4         30.2          7.3             5.1
