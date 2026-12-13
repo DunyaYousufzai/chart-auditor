@@ -1,0 +1,11 @@
+Dataset,series_1
+MNIST,80.8
+VOC,231.7
+PubMed,114.6
+SST-2,112.7
+IMDB,296.3
+Fashion-MNIST,382.1
+CIFAR-100,281.6
+ImageNet,339.9
+Cora,498.2
+CIFAR-10,468.8

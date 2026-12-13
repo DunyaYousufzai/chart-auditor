@@ -1,0 +1,10 @@
+Model,series_1
+BERT,97.2
+k-NN,124
+SVM,257.2
+Random forest,473
+LSTM,492.4
+CNN,294.5
+GRU,136
+Transformer,96.7
+XGBoost,95.8

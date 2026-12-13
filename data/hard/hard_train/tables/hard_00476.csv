@@ -1,0 +1,10 @@
+Model,series_1
+Random forest,0.43
+CNN,0.46
+MLP,0.5
+k-NN,0.54
+Transformer,0.58
+SVM,0.61
+GRU,0.65
+ViT,0.69
+BERT,0.73

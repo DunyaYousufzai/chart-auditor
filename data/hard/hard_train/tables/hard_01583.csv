@@ -1,0 +1,5 @@
+Scenario,MLP,Oracle,ResNet
+Scenario 1,755,791,745
+Scenario 2,505,531,533
+Scenario 3,388,406,444
+Scenario 4,16,102,30

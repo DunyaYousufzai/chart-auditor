@@ -1,0 +1,11 @@
+Method,Adam,Pruned
+Pruned,0.67,30.43
+Naive,47.74,90.85
+Oracle,135.73,181.11
+Exact,257.97,303.45
+Ours,331.92,336.14
+Heuristic,404.05,430.94
+Full,473.99,543.28
+Quantized,572.47,630.35
+Baseline,661.43,691.37
+Greedy,763.51,806.04

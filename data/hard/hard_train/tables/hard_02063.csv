@@ -1,0 +1,6 @@
+Method,ViT,Exact
+Baseline,0.834,1.043
+Pruned,0.708,0.628
+Heuristic,0.637,0.193
+Naive,0.441,0.05
+Quantized,0.321,0.073

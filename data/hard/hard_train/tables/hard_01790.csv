@@ -1,0 +1,5 @@
+Task,ViT,Quantized,Naive,BERT
+Task A,16,1017,301,1144
+Task B,417,671,391,647
+Task C,817,693,671,562
+Task D,1218,241,1148,504

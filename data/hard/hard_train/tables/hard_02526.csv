@@ -1,0 +1,6 @@
+Model,series_1
+BERT,645
+Random forest,284
+k-NN,168
+Transformer,156
+CNN,131

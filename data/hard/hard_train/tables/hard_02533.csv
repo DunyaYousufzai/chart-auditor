@@ -1,0 +1,6 @@
+Task,Greedy,Naive,MLP,Pruned
+Task A,10,42,81,136
+Task B,62,97,153,211
+Task C,185,221,288,305
+Task D,452,500,523,620
+Task E,864,882,932,995

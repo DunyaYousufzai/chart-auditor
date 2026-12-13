@@ -1,0 +1,6 @@
+Method,N=0.5
+Full,53.1
+Ours,58.8
+Baseline,65.8
+Quantized,67.9
+Naive,77.9

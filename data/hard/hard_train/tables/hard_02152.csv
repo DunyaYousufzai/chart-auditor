@@ -1,0 +1,13 @@
+Model,Exact,Method B
+XGBoost,85,104
+SVM,171,230
+BERT,235,333
+Transformer,264,372
+ViT,261,485
+LSTM,242,525
+k-NN,233,550
+ResNet,252,591
+CNN,307,623
+MLP,389,653
+Random forest,478,646
+GRU,550,700

@@ -1,0 +1,4 @@
+Region,ViT,Pruned,MLP,Exact
+Central,234,252,237,260
+Plains,211,229,233,254
+Alps,2,16,11,17

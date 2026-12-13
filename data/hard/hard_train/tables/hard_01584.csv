@@ -1,0 +1,11 @@
+Method,=5
+Quantized,28
+Baseline,26
+Oracle,23
+Naive,25
+Greedy,26
+Heuristic,41
+Exact,122
+Full,198
+Pruned,108
+Ours,35

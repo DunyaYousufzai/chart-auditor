@@ -1,0 +1,8 @@
+Model,series_1
+BERT,0.3
+LSTM,0.54
+CNN,0.75
+ViT,0.77
+Transformer,0.9
+GRU,0.93
+k-NN,0.91

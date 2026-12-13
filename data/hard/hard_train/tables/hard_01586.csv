@@ -1,0 +1,11 @@
+Method,series_1
+Quantized,0.15
+Exact,0.29
+Greedy,0.38
+Ours,0.44
+Full,0.48
+Pruned,0.5
+Oracle,0.52
+Naive,0.53
+Heuristic,0.54
+Baseline,0.54

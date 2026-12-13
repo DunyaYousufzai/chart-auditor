@@ -1,0 +1,7 @@
+Scenario,LSTM,Ours,ViT
+Scenario 1,-18,-17,-12.7
+Scenario 2,-25.4,-24.1,-24
+Scenario 3,-27.3,-25.6,-25.2
+Scenario 4,-39.1,-38.4,-33.4
+Scenario 5,-36.6,-34,-30.6
+Scenario 6,-53,-51.9,-49.9

@@ -1,0 +1,11 @@
+Method,T=0.5,T=4
+Naive,-11.8,-22
+Full,-12.4,-32
+Exact,-13.9,-36.4
+Baseline,-17.9,-40.1
+Greedy,-25.4,-41.1
+Quantized,-34.4,-44.3
+Oracle,-40.6,-42.8
+Heuristic,-43.4,-45.4
+Pruned,-44.5,-45.7
+Ours,-44.9,-44.9

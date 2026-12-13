@@ -1,0 +1,6 @@
+Method,=0.1,=2
+Greedy,0.41,0.17
+Heuristic,0.96,0.38
+Pruned,1.33,1.16
+Ours,1.57,1.78
+Baseline,1.75,0.86

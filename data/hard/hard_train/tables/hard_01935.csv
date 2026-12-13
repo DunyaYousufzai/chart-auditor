@@ -1,0 +1,6 @@
+Dataset,Full,ResNet
+IMDB,26.26,27.83
+Fashion-MNIST,63.8,45.06
+MNIST,78.49,62.28
+PubMed,77.6,79.5
+CIFAR-100,81.84,96.72

@@ -1,0 +1,11 @@
+Model,series_1
+XGBoost,84230
+k-NN,64012
+ResNet,84741
+ViT,99324
+GRU,340743
+BERT,667328
+Transformer,503434
+Random forest,185302
+SVM,134108
+MLP,98056

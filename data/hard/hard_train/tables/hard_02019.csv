@@ -1,0 +1,7 @@
+Method,series_1
+Full,0.748
+Heuristic,0.746
+Greedy,0.664
+Baseline,0.276
+Oracle,0.398
+Exact,0.714

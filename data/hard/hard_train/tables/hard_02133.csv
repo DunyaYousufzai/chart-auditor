@@ -1,0 +1,4 @@
+Training epochs,Pruned,Transformer,GRU
+0,0.183,0.219,1.463
+10,1.195,0.857,0.348
+20,0.19,1.478,0.184

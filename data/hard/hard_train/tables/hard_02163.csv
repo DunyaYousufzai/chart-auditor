@@ -1,0 +1,9 @@
+Model,Proposed,SGD
+SVM,0.352,0.388
+k-NN,0.426,0.344
+ResNet,0.41,0.423
+XGBoost,0.565,0.506
+CNN,0.485,0.669
+Random forest,0.681,0.687
+Transformer,0.587,0.757
+ViT,0.767,0.738

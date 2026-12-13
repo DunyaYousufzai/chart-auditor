@@ -1,0 +1,8 @@
+Model,ResNet
+CNN,0.22
+Transformer,0.24
+SVM,0.27
+XGBoost,0.48
+k-NN,0.62
+LSTM,0.41
+GRU,0.26

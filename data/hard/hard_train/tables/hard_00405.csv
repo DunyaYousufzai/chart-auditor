@@ -1,0 +1,11 @@
+Model,Adam,Quantized,k-NN
+SVM,50,78.3,57.8
+CNN,51.3,71.4,63.4
+LSTM,50.5,65.7,67.6
+BERT,52.1,61,70.7
+Transformer,53.2,57.1,73
+GRU,55.9,54,74.8
+ViT,59,51.4,76.1
+ResNet,61.3,49.2,77.1
+Random forest,66.1,47.5,77.9
+MLP,71.2,46,78.5

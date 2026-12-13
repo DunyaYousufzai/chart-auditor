@@ -1,0 +1,10 @@
+Dataset,series_1
+Cora,-7.6
+SVHN,-18.7
+Fashion-MNIST,-25.1
+SST-2,-28.8
+IMDB,-30.9
+PubMed,-32.2
+MNIST,-32.9
+CIFAR-100,-33.3
+COCO,-33.5

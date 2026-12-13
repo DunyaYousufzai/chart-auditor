@@ -1,0 +1,10 @@
+Dataset,series_1
+Cora,39.7
+IMDB,67.8
+CIFAR-100,133.8
+PubMed,224.8
+SST-2,288.6
+SVHN,315.3
+CIFAR-10,323.9
+ImageNet,326.5
+VOC,327.2

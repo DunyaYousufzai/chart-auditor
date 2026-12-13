@@ -1,0 +1,11 @@
+Method,k-NN,Ours
+Naive,32.2,83
+Full,54.5,85.2
+Heuristic,54.7,85
+Pruned,44.6,83.3
+Ours,51.8,77.6
+Quantized,77.3,78.5
+Exact,94.1,66.8
+Oracle,88.6,58.6
+Baseline,81.3,50.8
+Greedy,95.4,34.1

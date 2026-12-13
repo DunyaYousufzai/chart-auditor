@@ -1,0 +1,8 @@
+Method,series_1
+Baseline,0.00392
+Pruned,0.00565
+Exact,0.01112
+Oracle,0.01978
+Full,0.02417
+Ours,0.01905
+Heuristic,0.01045

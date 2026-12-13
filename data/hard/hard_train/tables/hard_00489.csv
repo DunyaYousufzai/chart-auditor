@@ -1,0 +1,11 @@
+Method,Training,Validation
+Baseline,128.69,54.3
+Ours,135.06,91.37
+Exact,155.27,182.66
+Oracle,190.03,336.11
+Full,239.71,496.24
+Pruned,304.59,560.97
+Quantized,384.88,480.72
+Heuristic,480.77,316.33
+Naive,592.41,168.66
+Greedy,719.91,84.85

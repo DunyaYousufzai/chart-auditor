@@ -1,0 +1,10 @@
+Model,series_1
+Random forest,361.5
+SVM,398.9
+GRU,357.6
+MLP,302.8
+k-NN,205.3
+Transformer,137.1
+BERT,52.9
+ViT,38.2
+XGBoost,46.2

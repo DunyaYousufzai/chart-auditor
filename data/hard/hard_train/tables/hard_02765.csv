@@ -1,0 +1,5 @@
+Model,series_1
+ViT,0.321
+BERT,0.636
+CNN,0.686
+k-NN,0.694

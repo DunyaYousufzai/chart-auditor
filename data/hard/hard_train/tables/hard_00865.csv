@@ -1,0 +1,11 @@
+Method,series_1
+Oracle,0.667
+Heuristic,0.6667
+Exact,0.6658
+Pruned,0.663
+Greedy,0.6549
+Naive,0.6345
+Ours,0.5948
+Quantized,0.5465
+Full,0.5126
+Baseline,0.4969

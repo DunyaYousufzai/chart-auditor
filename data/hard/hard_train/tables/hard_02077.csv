@@ -1,0 +1,9 @@
+Model,Transformer
+GRU,300.5
+Random forest,380.7
+Transformer,461
+k-NN,541.2
+LSTM,621.4
+MLP,701.7
+CNN,781.9
+BERT,862.2

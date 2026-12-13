@@ -1,0 +1,6 @@
+Model,series_1
+ViT,-17.5
+ResNet,-17.5
+LSTM,-18.2
+CNN,-56.1
+GRU,-18

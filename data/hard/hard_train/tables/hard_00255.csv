@@ -1,0 +1,10 @@
+Model,Without aggregation,With aggregation
+Transformer,0.0018,0.0159
+k-NN,0.0071,0.0103
+Random forest,0.0102,0.0071
+BERT,0.0123,0.0052
+SVM,0.0146,0.0044
+ResNet,0.0158,0.0032
+CNN,0.0167,0.0025
+GRU,0.0175,0.0029
+XGBoost,0.0183,0.0028

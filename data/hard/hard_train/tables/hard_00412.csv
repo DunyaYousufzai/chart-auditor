@@ -1,0 +1,6 @@
+Model,series_1
+SVM,0.651
+k-NN,0.652
+MLP,0.589
+LSTM,0.512
+ViT,0.37

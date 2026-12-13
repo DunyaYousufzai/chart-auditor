@@ -1,0 +1,8 @@
+Method,Transformer,CNN
+Oracle,4747,94777
+Naive,195144,231420
+Heuristic,747704,831743
+Quantized,1216875,1274169
+Baseline,792191,847847
+Greedy,197387,244909
+Pruned,22362,53475

@@ -1,0 +1,9 @@
+Model,Train,Test
+XGBoost,72.7,40.3
+BERT,56.1,48.9
+ViT,49.1,71.8
+SVM,45.1,84.6
+ResNet,42.8,89.6
+Random forest,42.2,90
+k-NN,41.3,94.5
+Transformer,40.5,92.1

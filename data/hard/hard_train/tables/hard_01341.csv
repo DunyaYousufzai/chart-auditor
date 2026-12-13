@@ -1,0 +1,7 @@
+Dataset,Full
+MNIST,0.00662
+ImageNet,0.01618
+PubMed,0.01368
+Fashion-MNIST,0.0174
+SVHN,0.02998
+COCO,0.03176

@@ -1,0 +1,4 @@
+Model,series_1,series_2,series_3
+LSTM,256,6,577
+BERT,1642,1660,1100
+GRU,1861,1922,1728

@@ -11,7 +11,7 @@ outputs/*
 !outputs/.gitkeep
 
 # Big data and models
-data/*
+# data/*
 !data/.gitkeep
 models/
 *.safetensors

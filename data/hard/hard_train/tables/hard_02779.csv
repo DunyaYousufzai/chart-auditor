@@ -1,0 +1,9 @@
+Method,series_1
+Baseline,77.62
+Greedy,65.11
+Full,73.52
+Oracle,61.14
+Naive,48.5
+Heuristic,56.91
+Pruned,44.66
+Exact,31.9

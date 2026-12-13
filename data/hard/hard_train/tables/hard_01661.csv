@@ -1,0 +1,6 @@
+Method,series_1
+Naive,1747
+Heuristic,1674.9
+Ours,1156.1
+Pruned,454.2
+Full,315.6

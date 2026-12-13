@@ -1,0 +1,7 @@
+Method,series_1,series_2,series_3
+Heuristic,0.2,0.22,0.25
+Full,0.24,0.29,0.29
+Ours,0.34,0.35,0.39
+Quantized,0.46,0.47,0.5
+Oracle,0.59,0.61,0.64
+Exact,0.77,0.78,0.81

@@ -1,0 +1,10 @@
+Method,Method A,Proposed,Random forest,Method C
+Ours,110,671,726,834
+Greedy,238,671,486,608
+Exact,459,668,392,590
+Oracle,671,624,351,658
+Pruned,799,421,302,639
+Baseline,775,242,297,454
+Full,787,433,324,239
+Heuristic,769,629,274,152
+Quantized,821,669,280,178

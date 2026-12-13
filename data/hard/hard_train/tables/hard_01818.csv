@@ -1,0 +1,8 @@
+Scenario,ViT,Quantized,ResNet
+Scenario 1,3.34,19.62,45.8
+Scenario 2,57.3,67.76,67.94
+Scenario 3,98.29,109.59,108.36
+Scenario 4,147.3,157.68,163.01
+Scenario 5,184.27,201.2,212.47
+Scenario 6,227.33,236.88,255.55
+Scenario 7,279.03,291.51,298.06

@@ -1,0 +1,10 @@
+Model,Pruned,Heuristic
+ViT,32.89,34.88
+ResNet,46.91,46.28
+SVM,49.29,50.34
+BERT,45.35,47.09
+XGBoost,44.78,45.64
+Transformer,52.38,54.89
+GRU,65.55,68.1
+Random forest,76.02,79.24
+CNN,76.14,77.47

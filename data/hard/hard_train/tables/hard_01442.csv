@@ -1,0 +1,7 @@
+Model,series_1
+BERT,414
+XGBoost,514
+SVM,671
+Random forest,810
+LSTM,913
+MLP,1101

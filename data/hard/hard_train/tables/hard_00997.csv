@@ -1,0 +1,4 @@
+Model,Random forest,Method A,Greedy,CNN
+XGBoost,0.2983,0.4625,0.2839,0.643
+MLP,0.5222,0.7398,0.4322,0.6172
+CNN,0.7435,0.663,0.7109,0.3783

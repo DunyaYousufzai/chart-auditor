@@ -1,0 +1,7 @@
+Dataset,Naive
+IMDB,0.63
+MNIST,0.43
+SST-2,0.48
+Cora,0.28
+SVHN,0.24
+VOC,0.22

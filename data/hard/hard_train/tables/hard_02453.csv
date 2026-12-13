@@ -1,0 +1,7 @@
+Method,Greedy,ResNet,CNN
+Baseline,28,81.5,38.3
+Full,55.3,55.1,40.2
+Pruned,63.8,42.5,35.6
+Oracle,66.5,35.5,46.9
+Ours,67.3,32.6,55.2
+Exact,67.6,29.8,67.2

@@ -1,0 +1,10 @@
+Method,Serial,Parallel
+Ours,36.86,53.45
+Oracle,7.14,61.12
+Naive,28.52,67.3
+Exact,97.32,123.33
+Quantized,132.95,152.01
+Full,236.65,248.86
+Baseline,302.39,316.58
+Heuristic,420.06,451.89
+Pruned,543.7,558.41

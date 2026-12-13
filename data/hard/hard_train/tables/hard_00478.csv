@@ -1,0 +1,8 @@
+Method,XGBoost,SGD,Quantized
+Heuristic,-42.5,-47.6,-25.3
+Quantized,-22.9,-46.8,-23.6
+Oracle,-15.7,-37.8,-25.2
+Baseline,-13,-30.9,-31.2
+Exact,-12,-26.8,-35.7
+Pruned,-11.6,-18.2,-41.2
+Full,-11.5,-8,-49.7

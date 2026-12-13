@@ -1,0 +1,10 @@
+Dataset,series_1
+CIFAR-10,61.1
+PubMed,119.5
+SVHN,267.4
+CIFAR-100,500.9
+Cora,689.2
+Fashion-MNIST,774.9
+VOC,803.7
+COCO,812.4
+SST-2,814.9

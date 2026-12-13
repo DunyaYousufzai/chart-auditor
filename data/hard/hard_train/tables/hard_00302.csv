@@ -1,0 +1,5 @@
+Model,Quantized,Baseline,Heuristic
+MLP,29.81,203.9,89.65
+LSTM,133.42,187.7,197.49
+CNN,180.55,122.42,63.7
+Random forest,194.09,28.94,16.58
