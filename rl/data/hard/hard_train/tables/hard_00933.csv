@@ -1,0 +1,9 @@
+Model,series_1
+ViT,0.27
+XGBoost,0.35
+CNN,0.29
+Transformer,0.46
+LSTM,0.42
+Random forest,0.47
+SVM,0.59
+ResNet,0.51

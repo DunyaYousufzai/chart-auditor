@@ -1,0 +1,11 @@
+Method,Transformer
+Oracle,0.3096
+Exact,0.345
+Baseline,0.3803
+Quantized,0.4157
+Greedy,0.451
+Heuristic,0.4863
+Ours,0.5217
+Naive,0.557
+Pruned,0.5924
+Full,0.6277

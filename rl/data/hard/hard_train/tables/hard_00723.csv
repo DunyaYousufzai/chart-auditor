@@ -1,0 +1,7 @@
+Dataset,series_1
+ImageNet,0.17
+IMDB,0.25
+MNIST,0.51
+CIFAR-100,0.7
+SST-2,0.74
+Fashion-MNIST,0.74

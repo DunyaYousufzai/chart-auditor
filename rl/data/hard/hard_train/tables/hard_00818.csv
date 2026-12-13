@@ -1,0 +1,4 @@
+Model,series_1,series_2
+Random forest,40.2,95.8
+ResNet,158.1,189.3
+ViT,923.9,942.8

@@ -1,0 +1,6 @@
+Model,series_1,series_2
+Random forest,40.14,34.87
+MLP,43.39,66.53
+XGBoost,53.33,90.03
+ResNet,60.2,38.57
+CNN,82.24,32.55

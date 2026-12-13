@@ -1,0 +1,5 @@
+Model,k=0.1
+ViT,17.14
+Transformer,38.84
+Random forest,60.54
+SVM,82.23

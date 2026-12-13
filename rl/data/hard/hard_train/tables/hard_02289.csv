@@ -1,0 +1,6 @@
+Scenario,Without aggregation,With aggregation
+Scenario 1,5.19,32.07
+Scenario 2,93.15,88.67
+Scenario 3,180.24,190.72
+Scenario 4,268.67,286.71
+Scenario 5,343.63,359.95

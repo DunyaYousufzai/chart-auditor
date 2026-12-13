@@ -1,0 +1,7 @@
+Dataset,series_1,series_2
+VOC,389.6,996.6
+SST-2,507.7,577.8
+Cora,859.6,353.6
+COCO,525.7,268.2
+IMDB,390.3,230.4
+ImageNet,387.3,274.4

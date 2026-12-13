@@ -1,0 +1,5 @@
+Task,ViT,Adam,Method B,Greedy
+Task A,51.9,46.7,75.9,46.4
+Task B,52.3,69.9,69.7,50.4
+Task C,59.1,73.5,60,57.9
+Task D,71.3,74,47,67.8

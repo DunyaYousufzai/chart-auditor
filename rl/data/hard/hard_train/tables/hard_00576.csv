@@ -1,0 +1,7 @@
+Task,LSTM,Transformer,Full
+Task A,0.18,0.16,0.34
+Task B,0.84,0.86,0.93
+Task C,0.99,1.28,1.33
+Task D,1.33,1.49,1.57
+Task E,1.6,1.65,1.76
+Task F,1.71,1.79,1.86

@@ -1,0 +1,4 @@
+Dataset,k=2,k=16
+PubMed,0.018,0.273
+COCO,0.465,0.433
+ImageNet,1.783,1.721

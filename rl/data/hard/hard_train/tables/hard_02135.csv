@@ -1,0 +1,8 @@
+Dataset,Method C
+MNIST,0.6919
+PubMed,0.5199
+SST-2,0.4053
+IMDB,0.3431
+Cora,0.3035
+Fashion-MNIST,0.268
+COCO,0.2385

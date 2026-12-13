@@ -1,0 +1,3 @@
+{"id": "arxiv_datikz_00010_107183", "prompt": "baseline", "outputs": ["x | series_1\nbi-LSTM | 90.02\nLSTM | 91.28\nRNN | 93.45\nCNN | 92.57\nMLP | 95.67\nXGBoost-augment | 96.39\nSVM | 88.02\nRandom forest | 93.55\nk-NN | 82.27"], "notes": []}
+{"id": "arxiv_datikz_00008_093739", "prompt": "baseline", "outputs": ["x | series_1\nnone | 0.674\naverage | 0.678\nGRU | 0.689\nself-att | 0.691"], "notes": []}
+{"id": "arxiv_datikz_00009_104372", "prompt": "baseline", "outputs": ["x | MR code | CC code\n0.55 | 0.012 | 0.003\n0.72 | 0.022 | 0.015\n0.9 | 0.067 | 0.307"], "notes": []}

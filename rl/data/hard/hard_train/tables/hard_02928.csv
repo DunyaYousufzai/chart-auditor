@@ -1,0 +1,10 @@
+Scenario,Without aggregation,With aggregation
+Scenario 1,0.0333,0.0013
+Scenario 2,0.0231,0.0111
+Scenario 3,0.0174,0.0166
+Scenario 4,0.0143,0.0196
+Scenario 5,0.0126,0.0213
+Scenario 6,0.0116,0.0223
+Scenario 7,0.0111,0.0228
+Scenario 8,0.0108,0.0231
+Scenario 9,0.0106,0.0233

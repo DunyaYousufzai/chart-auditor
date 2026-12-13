@@ -1,0 +1,8 @@
+Model,Naive
+XGBoost,44.2
+CNN,45.2
+MLP,47.7
+Transformer,52.9
+ResNet,59.1
+ViT,68.4
+k-NN,79.9

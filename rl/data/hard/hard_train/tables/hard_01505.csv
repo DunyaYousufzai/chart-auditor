@@ -1,0 +1,9 @@
+Model,series_1
+k-NN,47.87
+LSTM,49.26
+MLP,48.24
+Random forest,49.8
+Transformer,62.09
+ViT,74.8
+ResNet,56.21
+SVM,48.96

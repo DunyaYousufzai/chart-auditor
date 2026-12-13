@@ -1,0 +1,9 @@
+Method,Method B,BERT,MLP
+Heuristic,15,44,121
+Baseline,528,608,672
+Quantized,798,963,1008
+Ours,1186,1202,1333
+Oracle,1399,1428,1429
+Exact,1480,1516,1647
+Pruned,1607,1574,1630
+Naive,1543,1643,1732

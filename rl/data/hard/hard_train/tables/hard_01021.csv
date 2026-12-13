@@ -1,0 +1,11 @@
+Model,series_1
+ResNet,0.25
+Random forest,0.26
+ViT,0.29
+GRU,0.33
+LSTM,0.4
+BERT,0.47
+MLP,0.57
+k-NN,0.68
+XGBoost,0.8
+CNN,0.94

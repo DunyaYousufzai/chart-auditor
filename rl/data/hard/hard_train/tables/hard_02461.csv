@@ -1,0 +1,5 @@
+Number of supply and demand offers,Baseline,SVM,Transformer,GRU
+1,220,779,41,60
+2,323,346,127,784
+4,572,148,421,908
+8,1060,136,863,952

@@ -1,0 +1,6 @@
+Model,Full
+XGBoost,0.8809
+Random forest,0.7575
+ViT,0.6303
+CNN,0.5083
+GRU,0.3982

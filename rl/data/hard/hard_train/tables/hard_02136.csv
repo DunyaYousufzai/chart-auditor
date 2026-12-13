@@ -1,0 +1,11 @@
+Method,series_1
+Ours,621
+Pruned,381
+Heuristic,276
+Exact,188
+Baseline,107
+Quantized,72
+Greedy,66
+Naive,61
+Full,59
+Oracle,67

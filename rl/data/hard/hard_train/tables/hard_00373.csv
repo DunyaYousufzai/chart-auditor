@@ -1,0 +1,7 @@
+Model,Oracle,Method C,Baseline
+ResNet,-37.5,-42.6,-13.4
+LSTM,-32.1,-38.3,-36.7
+GRU,-26.7,-22.2,-44.6
+Random forest,-21.4,-15.1,-47.6
+MLP,-16,-31.8,-50.2
+Transformer,-10.6,-41.6,-49.7

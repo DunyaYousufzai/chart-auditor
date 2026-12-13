@@ -1,0 +1,10 @@
+# Same environment as the repo's GPU runs (see ../requirements-gpu.txt), plus peft for the LoRA and scipy for the reward.
+# vLLM is only needed for filter_charts.py and eval_model.py (fast reading). train_grpo.py needs only torch/transformers/peft.
+torch
+transformers>=4.57
+peft
+accelerate
+pillow
+numpy
+scipy
+vllm>=0.11

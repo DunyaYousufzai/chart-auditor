@@ -1,0 +1,11 @@
+Method,k-NN,Baseline
+Exact,741.3,100.66
+Naive,535.09,175.37
+Baseline,642.35,247.13
+Greedy,734.51,332
+Quantized,477.72,407.37
+Full,296.94,481.67
+Oracle,409.91,546.81
+Heuristic,438.71,616.34
+Pruned,114.28,702.3
+Ours,114.51,775.17

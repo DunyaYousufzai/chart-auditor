@@ -1,0 +1,4 @@
+Method,Full,Oracle,Baseline,Adam
+Full,53.56,66.18,47.67,50.54
+Exact,63.01,76.33,69.11,61.34
+Oracle,72.79,48.99,46.84,72.93

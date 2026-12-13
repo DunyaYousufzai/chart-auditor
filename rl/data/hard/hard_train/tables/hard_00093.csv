@@ -1,0 +1,11 @@
+Method,Adam
+Full,132.2
+Heuristic,141.7
+Naive,145.9
+Greedy,167.9
+Pruned,206.7
+Ours,296
+Exact,384.6
+Quantized,524.2
+Baseline,687.3
+Oracle,928.6

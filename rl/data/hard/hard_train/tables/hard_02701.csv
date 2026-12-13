@@ -1,0 +1,5 @@
+Model,Random forest
+BERT,0.204
+XGBoost,0.375
+SVM,0.535
+CNN,0.755

@@ -1,0 +1,8 @@
+Model,BERT,Greedy
+ResNet,48.88,49.6
+BERT,52.84,53.69
+XGBoost,63.41,63.95
+GRU,71.9,72.67
+Random forest,74.02,74.44
+MLP,75.18,74.79
+LSTM,74.85,76.22

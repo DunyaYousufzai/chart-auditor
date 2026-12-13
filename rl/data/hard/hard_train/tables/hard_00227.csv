@@ -1,0 +1,5 @@
+Region,BERT,Method B,Adam,Oracle
+East,1.64,2,0.47,0.27
+South,1.14,1.46,0.96,0.34
+Central,0.12,0.63,1.45,1.04
+Coast,1.56,0.06,1.94,1.41

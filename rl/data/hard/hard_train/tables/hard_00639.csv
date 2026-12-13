@@ -1,0 +1,10 @@
+Method,Ours,Full
+Exact,0.891,0.909
+Greedy,0.789,0.821
+Heuristic,0.693,0.709
+Quantized,0.635,0.643
+Oracle,0.588,0.617
+Full,0.547,0.566
+Ours,0.519,0.536
+Naive,0.509,0.516
+Pruned,0.481,0.502

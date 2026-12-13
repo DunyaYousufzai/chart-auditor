@@ -1,0 +1,8 @@
+Scenario,XGBoost,Full,Transformer
+Scenario 1,0.728,0.825,0.267
+Scenario 2,0.635,0.649,0.433
+Scenario 3,0.691,0.591,0.502
+Scenario 4,0.537,0.592,0.483
+Scenario 5,0.53,0.529,0.486
+Scenario 6,0.526,0.429,0.594
+Scenario 7,0.371,0.242,0.774

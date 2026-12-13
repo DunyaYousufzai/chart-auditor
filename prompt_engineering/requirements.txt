@@ -1,0 +1,5 @@
+numpy
+pillow
+transformers>=4.57
+accelerate
+

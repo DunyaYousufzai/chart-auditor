@@ -1,0 +1,9 @@
+Model,Proposed,Oracle,GRU
+Random forest,0.42,0.4,0.52
+XGBoost,0.39,0.43,0.64
+BERT,0.45,0.5,0.66
+GRU,0.41,0.57,0.6
+ResNet,0.52,0.66,0.7
+Transformer,0.64,0.74,0.82
+k-NN,0.85,0.77,0.9
+CNN,0.89,0.84,0.89

@@ -1,0 +1,6 @@
+Model,XGBoost,SGD
+CNN,19.9,35.3
+GRU,130.3,139.8
+Transformer,164.1,168.9
+SVM,164.2,169.2
+BERT,172.6,177.9

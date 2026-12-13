@@ -1,0 +1,9 @@
+Method,Method C,Ours
+Quantized,68.3,33
+Baseline,90.4,88.4
+Pruned,112.5,259.6
+Greedy,134.6,118.2
+Naive,156.8,26.4
+Oracle,178.9,32.8
+Ours,201,6
+Exact,223.1,28.8

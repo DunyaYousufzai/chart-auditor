@@ -1,0 +1,4 @@
+Task,CNN,Method A,Heuristic
+Task A,0.82,0.48,0.28
+Task B,0.3,0.79,0.53
+Task C,0.21,0.48,0.8

@@ -1,0 +1,6 @@
+Method,BERT,Full,Proposed
+Greedy,0.49,0.22,0.62
+Naive,0.33,0.31,0.37
+Heuristic,0.26,0.4,0.25
+Pruned,0.24,0.53,0.19
+Full,0.23,0.61,0.22

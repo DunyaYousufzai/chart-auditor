@@ -1,0 +1,6 @@
+Dataset,k=32,k=64
+ImageNet,0.264,0.289
+Fashion-MNIST,0.541,0.296
+COCO,1.019,0.491
+Cora,1.34,0.747
+PubMed,1.826,1.219

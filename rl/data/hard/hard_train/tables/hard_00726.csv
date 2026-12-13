@@ -1,0 +1,11 @@
+Model,k-NN,Method A
+XGBoost,-51.1,-46.9
+MLP,-30.3,-28.8
+BERT,-20.4,-11.4
+k-NN,-13.9,-14.4
+Transformer,-9.9,-5.4
+ResNet,-7.6,-6.6
+GRU,-6.3,-5.8
+LSTM,-4.2,-3.8
+ViT,-5.8,-4.3
+CNN,-4.6,-1.3

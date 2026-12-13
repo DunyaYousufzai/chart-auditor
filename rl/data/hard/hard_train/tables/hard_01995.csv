@@ -1,0 +1,11 @@
+Method,Heuristic,Adam,Transformer
+Full,225.8,1644.7,102.2
+Ours,391.1,1162.5,114.4
+Greedy,556.4,821.9,171.3
+Heuristic,721.6,581.3,127.9
+Naive,886.9,411.3,103.8
+Quantized,1052.2,291.2,186.7
+Pruned,1217.5,206.4,899.1
+Baseline,1382.8,146.4,1657.7
+Exact,1548,104.1,1075.3
+Oracle,1713.3,74.2,339.4

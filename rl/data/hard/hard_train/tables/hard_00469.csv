@@ -1,0 +1,10 @@
+Method,Ours,Random forest,Proposed
+Baseline,355,765,774
+Quantized,513,755,608
+Heuristic,599,741,484
+Full,646,731,405
+Naive,672,692,351
+Pruned,686,642,303
+Exact,693,560,284
+Greedy,697,452,263
+Oracle,700,322,252

@@ -1,0 +1,6 @@
+Scenario,Method B,Ours,Random forest,Method C
+Scenario 1,2670,38184,11550,2428
+Scenario 2,20550,16665,24485,2591
+Scenario 3,35216,9524,34259,7248
+Scenario 4,37361,7016,21602,17125
+Scenario 5,37549,6468,11749,34474

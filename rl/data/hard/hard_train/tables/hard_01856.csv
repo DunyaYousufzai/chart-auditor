@@ -1,0 +1,7 @@
+Method,Greedy
+Baseline,5
+Pruned,69
+Heuristic,162
+Exact,328
+Oracle,599
+Quantized,629

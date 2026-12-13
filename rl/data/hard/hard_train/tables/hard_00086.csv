@@ -1,0 +1,8 @@
+Dataset,series_1
+Fashion-MNIST,160
+MNIST,172.6
+COCO,357.8
+IMDB,964.8
+ImageNet,1041
+Cora,436.1
+SST-2,193.8

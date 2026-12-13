@@ -1,0 +1,8 @@
+Model,Method B,CNN
+XGBoost,35.6,81.9
+LSTM,34.7,77
+k-NN,54.9,73
+MLP,80.1,67.6
+ViT,40.2,59
+SVM,35.1,45.9
+Random forest,34.8,39.7

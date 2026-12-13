@@ -1,0 +1,7 @@
+Dataset,Heuristic,ResNet
+Fashion-MNIST,27.26,31.95
+COCO,58.22,57.09
+VOC,72.1,65.6
+IMDB,78.78,75.9
+MNIST,83.1,78
+SST-2,84.24,77.69

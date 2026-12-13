@@ -2,6 +2,11 @@
 #   docker build -f backend/Dockerfile -t chart-auditor-api .
 FROM python:3.11-slim
 
+# LaTeX + poppler: needed for the "LaTeX file" option (draws the paper's charts). About 600 MB.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        texlive-latex-base texlive-latex-extra texlive-pictures texlive-fonts-recommended poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY backend/requirements.txt .

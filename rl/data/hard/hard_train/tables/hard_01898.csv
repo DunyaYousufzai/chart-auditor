@@ -1,0 +1,9 @@
+Scenario,ViT,Adam,Oracle
+Scenario 1,20,63,77
+Scenario 2,80,162,215
+Scenario 3,212,289,324
+Scenario 4,400,553,522
+Scenario 5,679,731,812
+Scenario 6,966,1025,995
+Scenario 7,1263,1278,1341
+Scenario 8,1650,1733,1687

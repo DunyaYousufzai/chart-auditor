@@ -1,0 +1,6 @@
+Model,Pruned,Baseline
+BERT,33.4,63.1
+CNN,34.5,61.9
+ResNet,40.2,56.8
+LSTM,53,47.7
+SVM,75.3,35.7

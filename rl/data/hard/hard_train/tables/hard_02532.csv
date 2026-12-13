@@ -1,0 +1,6 @@
+Dataset,series_1,series_2,series_3
+COCO,1758.1,1404.1,1801.8
+PubMed,1136.5,788.3,1079.8
+ImageNet,1250.6,417.3,674.2
+Fashion-MNIST,850,190,446.4
+CIFAR-10,73.8,35.7,318.4

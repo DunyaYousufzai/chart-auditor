@@ -1,0 +1,6 @@
+Dataset,series_1
+VOC,0.7409
+ImageNet,0.5911
+MNIST,0.4801
+SST-2,0.4472
+PubMed,0.4473

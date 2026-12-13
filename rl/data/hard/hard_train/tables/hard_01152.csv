@@ -1,0 +1,6 @@
+Dataset,LSTM,Method A,Naive
+ImageNet,0.32,0.15,1.76
+SST-2,1.01,0.09,0.96
+MNIST,1.46,0.43,0.56
+IMDB,1.68,1.74,0.37
+COCO,1.84,0.14,0.28

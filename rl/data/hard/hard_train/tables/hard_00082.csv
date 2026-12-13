@@ -1,0 +1,9 @@
+Dataset,series_1
+SST-2,1
+COCO,598
+ImageNet,1030
+Cora,1188
+SVHN,1508
+VOC,1484
+IMDB,1572
+MNIST,1433

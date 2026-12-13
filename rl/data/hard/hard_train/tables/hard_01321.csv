@@ -1,0 +1,10 @@
+Model,Random forest,Method C
+k-NN,0.1787,0.2244
+Transformer,0.2747,0.2996
+ViT,0.3491,0.399
+Random forest,0.4424,0.4715
+MLP,0.5212,0.5711
+BERT,0.5991,0.6132
+ResNet,0.7004,0.7207
+SVM,0.7741,0.7995
+GRU,0.8641,0.8796

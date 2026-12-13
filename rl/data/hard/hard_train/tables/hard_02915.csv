@@ -1,0 +1,7 @@
+Method,series_1
+Oracle,563.13
+Exact,1484.27
+Quantized,1075.36
+Heuristic,353.53
+Baseline,221.35
+Pruned,202.77

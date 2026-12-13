@@ -1,0 +1,11 @@
+Method,Transformer,SVM
+Heuristic,23,91.9
+Quantized,43.1,70
+Baseline,32.6,59.3
+Greedy,32.7,62.1
+Full,59.7,51.1
+Ours,66.7,49.3
+Pruned,53.8,50.6
+Naive,67.9,56.2
+Oracle,92.4,50.3
+Exact,86.4,47.7

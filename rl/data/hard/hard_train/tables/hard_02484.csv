@@ -1,0 +1,10 @@
+Model,Random forest,CNN
+LSTM,0.37,0.72
+BERT,0.41,0.64
+ResNet,0.46,0.58
+SVM,0.5,0.54
+XGBoost,0.55,0.5
+Transformer,0.59,0.48
+GRU,0.63,0.46
+MLP,0.68,0.44
+CNN,0.72,0.43

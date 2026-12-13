@@ -1,0 +1,7 @@
+Model,series_1
+CNN,84.98
+ResNet,57.89
+GRU,45.63
+BERT,36.77
+Random forest,33.05
+ViT,33.69

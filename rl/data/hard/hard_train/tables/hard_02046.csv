@@ -1,0 +1,5 @@
+Dataset,Baseline,Heuristic
+CIFAR-10,12.3,41.9
+IMDB,275.6,281.3
+VOC,345.7,381.4
+SVHN,371.7,400.5

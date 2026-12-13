@@ -1,0 +1,8 @@
+Method,=5,=64
+Oracle,1.02,1.05
+Naive,0.85,0.89
+Greedy,0.76,0.81
+Ours,0.48,0.5
+Quantized,0.54,0.56
+Exact,0.12,0.12
+Baseline,0.28,0.29

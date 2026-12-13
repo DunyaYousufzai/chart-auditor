@@ -8,43 +8,58 @@ for p in (Path(__file__).resolve().parents[1] / "src", Path(__file__).resolve().
         sys.path.insert(0, str(p))
 
 import os  # noqa: E402
+import threading  # noqa: E402
+from contextlib import asynccontextmanager  # noqa: E402
 
-from fastapi import FastAPI, File, HTTPException, UploadFile  # noqa: E402
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
+from fastapi.concurrency import run_in_threadpool  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 
-from app.reader import ReaderError, read_chart, using_model  # noqa: E402
+from app import latex_tools  # noqa: E402
+from app import reader  # noqa: E402
+from app.evaluation import evaluation  # noqa: E402
+from app.reader import ReaderError, read_chart  # noqa: E402
 from checker import compare  # noqa: E402
 from tables import from_csv  # noqa: E402
 
-app = FastAPI(title="Chart Auditor API")
-
 # Tolerance of the checker: 5 %, the value picked on the validation charts for our model (benchmark v2, tables).
 TAU = float(os.environ.get("CHECK_TAU", "0.05"))
+MAX_CHART_BYTES = 20_000_000
+MAX_TABLE_BYTES = 2_000_000
+
+
+@asynccontextmanager
+async def lifespan(app):
+    # With the local reader, load the model in the background at start-up, so the first check is not slow.
+    if reader.mode() == "local" and os.environ.get("PRELOAD", "1") == "1":
+        def load():
+            try:
+                reader.get_local()
+                print(f"model loaded on {reader.info()['device']}", flush=True)
+            except Exception as e:  # the error is shown again on the first check
+                print(f"model could not be loaded: {e}", flush=True)
+        threading.Thread(target=load, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="Chart Auditor API", lifespan=lifespan)
 
 # Allow our frontend page (door 5174) to talk to this server
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.environ.get("ALLOWED_ORIGINS", "http://localhost:5174").split(","),
+    allow_origins=os.environ.get("ALLOWED_ORIGINS", "http://localhost:5174,http://127.0.0.1:5174").split(","),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-# @app.get("/health") means: “when someone asks the door /health, run the function below.”
-@app.get("/health")
-def health():
-    return {"status": "ok", "reader": "model" if using_model() else "fake"}
-
-
-# @app.post("/check") is the same for /check, but with POST, which means “I am sending you something” (our two files).
-@app.post("/check")
-async def check(chart: UploadFile = File(...), table: UploadFile = File(...)):
-    # 1. Read the table: labels in the first column, one column per series
-    raw = await table.read()
+def parse_paper_table(raw):
+    """CSV bytes -> tables.Table, or a 400 error that tells the user how to fix it."""
     try:
         paper = from_csv(raw.decode("utf-8-sig"))
         if not paper.cells():
             raise ValueError("no numbers")
+        return paper
     except Exception:
         # 400 means “your request has a problem”. The message tells the user how to fix it.
         raise HTTPException(
@@ -52,18 +67,96 @@ async def check(chart: UploadFile = File(...), table: UploadFile = File(...)):
             detail="Could not read the table. Use a CSV with labels in the first column and numbers in the other columns.",
         )
 
-    # 2. Read the chart: our model through vLLM (READER_URL), or the fake reader without it
-    image_bytes = await chart.read()
+
+def run_reader(filename, image_bytes, paper, readings, truth=None):
+    """Read the chart (blocking, runs in a worker thread). Turns reader problems into HTTP errors."""
     try:
-        chart_table, spread = read_chart(chart.filename, image_bytes, paper)
+        return read_chart(filename, image_bytes, paper, n_readings=readings, truth=truth)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except ReaderError as e:
         # 503 means "the service behind me is not available or could not do it"
         raise HTTPException(status_code=503, detail=str(e))
 
-    # 3. Compare and answer (verdict, note, differences, plus details and the table read from the chart)
+
+def build_result(chart_table, spread, paper, meta, chart_type=None):
+    """Compare and answer: verdict, note, differences, every compared cell, the table the model read, and our evaluation."""
     result = compare(chart_table, paper, spread, tau=TAU)
     result["chart_table"] = chart_table.to_csv()
-    result["reader"] = "model" if using_model() else "fake"
+    result["paper_table"] = paper.to_csv()
+    result["reader"] = meta["reader"]
+    result["meta"] = {**meta, "tolerance": TAU}
+    result["evaluation"] = evaluation(chart_type)
+    return result
+
+
+# @app.get("/health") means: “when someone asks the door /health, run the function below.”
+@app.get("/health")
+def health():
+    return {"status": "ok", "reader": "model" if reader.using_model() else "fake", **reader.info(),
+            "latex": latex_tools.latex_available()}
+
+
+# @app.post("/check") is the same for /check, but with POST, which means “I am sending you something” (our two files).
+@app.post("/check")
+async def check(chart: UploadFile = File(...), table: UploadFile = File(...), readings: int | None = Form(None)):
+    # 1. Read the table: labels in the first column, one column per series
+    raw = await table.read()
+    if len(raw) > MAX_TABLE_BYTES:
+        raise HTTPException(status_code=400, detail="The table file is too large.")
+    paper = parse_paper_table(raw)
+
+    # 2. Read the chart: our model (local, or through vLLM), or the fake reader without a model
+    image_bytes = await chart.read()
+    if len(image_bytes) > MAX_CHART_BYTES:
+        raise HTTPException(status_code=400, detail="The chart picture is too large (limit 20 MB).")
+    chart_table, spread, meta = await run_in_threadpool(run_reader, chart.filename, image_bytes, paper, readings)
+
+    # 3. Compare and answer
+    return build_result(chart_table, spread, paper, meta)
+
+
+# ---------------------------------------------------------------- the LaTeX option
+@app.post("/latex/analyze")
+async def latex_analyze(paper: UploadFile = File(...)):
+    """Step 1: unpack the paper, find charts and tables, draw the charts, pair them."""
+    data = await paper.read()
+    try:
+        return await run_in_threadpool(latex_tools.analyze, paper.filename, data)
+    except latex_tools.LatexError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/latex/check")
+async def latex_check(session: str = Form(...), chart_id: str = Form(...), table_id: str | None = Form(None),
+                      table: UploadFile | None = File(None), readings: int | None = Form(None)):
+    """Step 2 (once per chart): the model reads the chart picture; compare with the paper table."""
+    try:
+        s = latex_tools.get_session(session)
+    except latex_tools.LatexError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    chart = s["charts"].get(chart_id)
+    if chart is None or chart["error"]:
+        raise HTTPException(status_code=400, detail=(chart or {}).get("error") or "Unknown chart.")
+
+    # which paper table? a CSV the user uploaded for this chart, or one found in the paper
+    if table is not None:
+        paper = parse_paper_table(await table.read())
+        paper_name = table.filename
+    elif table_id and table_id in s["tables"]:
+        paper = s["tables"][table_id]["_table"]
+        paper_name = table_id
+    else:
+        raise HTTPException(status_code=400, detail="Choose a table for this chart (or upload a CSV).")
+
+    image_bytes = (Path(chart["_work"]) / "chart.png").read_bytes()
+    truth = chart["_code_table"]
+    chart_table, spread, meta = await run_in_threadpool(run_reader, f"{chart_id}.png", image_bytes, paper, readings, truth)
+
+    result = build_result(chart_table, spread, paper, meta, chart["chart_type"])
+    result["table_used"] = paper_name
+    # extra, only possible with LaTeX: we know the exact numbers of the chart
+    result["exact_check"] = latex_tools.exact_check(truth, paper)
+    if meta["reader"] == "model":
+        result["reading_quality"] = latex_tools.reading_quality(chart_table, truth, TAU)
     return result

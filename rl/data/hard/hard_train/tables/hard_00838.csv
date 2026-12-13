@@ -1,0 +1,10 @@
+Method,Heuristic,Transformer
+Quantized,92.9,96.7
+Naive,92,94.3
+Oracle,87.3,90.3
+Greedy,78,79.2
+Baseline,59.8,64.7
+Pruned,44.6,45.8
+Exact,34.6,39.1
+Full,33.1,35.6
+Ours,32,33.1
