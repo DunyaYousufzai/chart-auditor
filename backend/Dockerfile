@@ -15,4 +15,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src ./src
 COPY backend/app ./app
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+# No --reload: this image also runs online. PORT lets a host choose the port.
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
