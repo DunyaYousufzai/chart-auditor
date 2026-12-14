@@ -4,7 +4,7 @@ Three images, started together by `docker-compose.yml` at the repository root:
 
 | Service | Image | What it does | Port |
 |---|---|---|---|
-| `model` | [`bill1bch/chart-auditor-model:v1`](https://hub.docker.com/r/bill1bch/chart-auditor-model) on Docker Hub (built from [`model.Dockerfile`](model.Dockerfile)) | our fine-tuned reader (Qwen3-VL-4B + two LoRA stages, merged), served by vLLM, FP8 | internal 8000 |
+| `model` | [`bill1bch/chart-auditor-model:grpo-step100`](https://hub.docker.com/r/bill1bch/chart-auditor-model) on Docker Hub (built from [`model.Dockerfile`](model.Dockerfile)) | our fine-tuned reader (Qwen3-VL-4B + two LoRA stages + GRPO, merged), served by vLLM, FP8 | internal 8000 |
 | `api` | `chart-auditor-api` ([`../backend/Dockerfile`](../backend/Dockerfile)) | FastAPI: reads the chart 9 times through `model`, takes the median, runs the checker | 8000 |
 | `web` | `chart-auditor-web` ([`../frontend/Dockerfile`](../frontend/Dockerfile)) | React page | 5174 |
 
@@ -15,13 +15,14 @@ holds the weights (8.3 GB), so the image is over 20 GB.
 ## 1. Get the model
 
 The model image is on Docker Hub with the weights inside; `docker compose up` downloads it the first time
-(or `docker pull bill1bch/chart-auditor-model:v1`). It is the final model of the report (stage 2 retrained at
-1260 px, 69.0 % of cells read on the test set).
+(or `docker pull bill1bch/chart-auditor-model:grpo-step100`). It is the final model of the report: stage 2
+retrained at 1260 px, then GRPO (step 100), 72.0 % of cells read on the 987 test charts (FP8, 9 readings).
+The model before GRPO is still there as `v1` (70.4 %): `MODEL_IMAGE=bill1bch/chart-auditor-model:v1 docker compose up`.
 
 To run only the model:
 
 ```bash
-docker run --gpus all --ipc=host -p 8000:8000 bill1bch/chart-auditor-model:v1
+docker run --gpus all --ipc=host -p 8000:8000 bill1bch/chart-auditor-model:grpo-step100
 ```
 
 It then answers OpenAI-style requests on http://localhost:8000/v1 (model name `chart-auditor`).

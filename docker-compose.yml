@@ -6,7 +6,7 @@ services:
   model:
     # Published image with the weights inside (built from docker/model.Dockerfile). To use a local build:
     #   docker build -f docker/model.Dockerfile -t chart-auditor-model . && MODEL_IMAGE=chart-auditor-model docker compose up
-    image: ${MODEL_IMAGE:-bill1bch/chart-auditor-model:v1}
+    image: ${MODEL_IMAGE:-bill1bch/chart-auditor-model:grpo-step100}
     ipc: host
     deploy:
       resources:
