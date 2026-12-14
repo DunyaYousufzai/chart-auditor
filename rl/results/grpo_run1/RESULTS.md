@@ -35,7 +35,32 @@ It goes up until about step 150 and becomes unstable after step 200.
 - Best checkpoint: **step 100** (+5.6 points with 9 readings). The gain is on lines, charts without printed numbers and charts with many points; bars barely change (80.7 -> 81.8).
 - After step 100 one reading still gets a little better until step 200, but the 9 readings become more alike, so the median helps less.
 - At step 250 wrong values go up (18.3 -> 23.6 %): train longer is worse.
-- Only 100 charts, and step 100 was chosen on them, so +5.6 may be a bit high. The fair number is step 100 on the test charts (next step).
+- Only 100 charts, and step 100 was chosen on them, so +5.6 may be a bit high. The fair number is step 100 on the test charts (below).
+
+## Test: step 100 on the 987 test charts (`test/`)
+
+Same charts, settings and scripts as the report (9 readings, T 0.7, evaluator v2). Scripts:
+`slurm/rl_test_read.sbatch` (readings) and `slurm/rl_test_score.sbatch` (scores). "Before" is the current
+model of the report (`docs/results/gains_json/v1_s4_hires_training.json`, `v1_s5_fp8.json`, `v2_s4_*`, `v2_s5_*`).
+
+| | before | step 100 | change |
+|---|---|---|---|
+| cells, 9 readings, FP8 | 70.4 % | **72.0 %** | +1.6 |
+| cells, 9 readings, bf16 | 69.9 % | **71.7 %** | +1.7 |
+| cells, 1 reading, FP8 | 68.6 % | 70.3 % | +1.7 |
+| cells, 1 reading, bf16 | 67.5 % | 70.9 % | +3.4 |
+| cells on line charts, FP8 | 64.0 % | 66.4 % | +2.4 |
+| v2 tables balanced, FP8 | 0.697 | 0.705 | +0.008 |
+| v2 claims balanced, FP8 | 0.808 | 0.825 | +0.017 |
+| table false alarms, FP8 | 49.1 % | 47.6 % | -1.5 |
+
+- The gain on test (+1.6) is smaller than on val (+5.6): step 100 was chosen on the val charts. +1.6 is the fair number.
+- Everything improves together: cells, tables, claims and false alarms. FP8 and bf16 give almost the same.
+- With one reading the gain is larger (+3.4 in bf16): the model reads better at once, and the median of 9 already made up for part of that.
+- Cells = `reading.median_of_n.cell_acc` (or `first_reading`) in `test/v1_*.json`; benchmark = `summary` in `test/v2_*.json`;
+  error types in `test/errors_*.json`.
+
+The step-100 model is on Docker Hub: `bill1bch/chart-auditor-model:grpo-step100` (same image as `v1`, with this model).
 
 ## Where the models are (UBELIX, not in git: 127 MB each)
 
