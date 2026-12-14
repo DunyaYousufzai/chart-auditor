@@ -21,3 +21,5 @@ models/
 # Frontend
 frontend/node_modules/
 frontend/dist/
+# Hugging Face Space folder made by space/build.sh
+build/

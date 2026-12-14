@@ -1,0 +1,11 @@
+# Python packages of the Space (ZeroGPU supports PyTorch 2.8 to 2.13; "spaces" is installed by Hugging Face)
+torch==2.9.1
+torchvision==0.24.1
+transformers>=4.57
+accelerate
+huggingface_hub
+fastapi
+uvicorn
+python-multipart
+pillow
+numpy
