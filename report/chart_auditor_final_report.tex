@@ -1,0 +1,413 @@
+%%%%%%%% Chart Auditor: final report, ICML 2025 format %%%%%%%%%%%%%%%%%
+% All numbers come from generated.tex (made by collect.py from the result files of the repository).
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[accepted]{icml2025}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+% numbers generated from the result files
+\input{generated.tex}
+
+\definecolor{cblue}{HTML}{2A78D6}
+\definecolor{corange}{HTML}{EB6834}
+\definecolor{cgrey}{HTML}{52514E}
+\graphicspath{{figs/}}
+
+% course report: replace the conference footnote by the course name (the .sty file itself is not changed)
+\makeatletter
+\renewcommand{\printAffiliationsAndNotice}[1]{%
+\stepcounter{@affiliationcounter}%
+{\let\thefootnote\relax\footnotetext{\hspace*{-\footnotesep}%
+\forloop{@affilnum}{1}{\value{@affilnum} < \value{@affiliationcounter}}{%
+\textsuperscript{\arabic{@affilnum}}\csname @affilname\the@affilnum\endcsname}.
+Course project, Generative AI, autumn 2026. Code and results: \url{https://github.com/DunyaYousufzai/chart-auditor}.}}}
+\makeatother
+
+\icmltitlerunning{Chart Auditor: reading scientific charts with a small open model}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Chart Auditor: Reading Scientific Charts with a Small Open Model\\
+and Checking Them Against the Paper}
+
+\begin{icmlauthorlist}
+\icmlauthor{Dunya Yousufzai}{unine}
+\icmlauthor{Bill Chavez}{unine}
+\icmlauthor{Adriana Cabrera}{unine}
+\end{icmlauthorlist}
+\icmlaffiliation{unine}{University of Neuch\^atel, Switzerland}
+\icmlkeywords{chart understanding, vision-language models, LoRA, GRPO, inference-time compute}
+
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Papers report the same numbers twice, in a chart and in a table or sentence, and when the two disagree a reader rarely
+notices. We build a tool that reads the numbers of bar and line charts with a small open vision-language model
+(Qwen3-VL-4B) and checks them against the paper with plain code. We build it step by step (a pilot, two LoRA stages, a benchmark
+made from \LaTeX{} source, then reinforcement learning with GRPO) and add inference-time steps: re-rendering at high resolution, nine readings
+combined by the median, FP8 weights and abstention. On 987 real arXiv charts with exact ground truth, the share of
+cells read within 5\,\% rises from \ncellsBase\,\% to \ncellsFinal\,\% in 5\,GB, the model beats an 8B model and
+three chart models, and reads one chart in \nsecVllm\,s with nine readings. Claude Opus 5.5 reads better
+(\nclaudeCells\,\% against \noursSubNine\,\% on the same 200 charts), but it is a paid API. GRPO adds a small gain
+(\ntestGainFp\ points on the test charts, \nvalGain\ on the validation charts used to choose it). An oracle shows that
+\noracleShare\,\% of the errors come from reading, not from checking.
+\end{abstract}
+
+%=====================================================================
+\section{Motivation and Problem Statement}
+
+A chart shows that method A beats method B, while the table in the appendix or a sentence of the text says the
+opposite. Such inconsistencies survive peer review because finding them means reading values off a picture. Large
+multimodal models can read charts, but they are costly, they cannot be used on confidential submissions under review,
+and on scientific charts they are far less reliable than on the web charts they are usually tested on. We ask: can a
+\emph{small, local, open} model read scientific charts well enough to audit them, and what limits it?
+
+\paragraph{Is the problem real?} We labelled every case of two datasets of real errors, PRISMM-Bench \citep{prismm2026}
+(384 inconsistencies flagged by ICLR reviewers) and SPOT \citep{son2025spot} (91 errata and retractions), by whether
+finding it requires reading a chart. A chart value that differs from a table cell is rare ($\sim$1\,\%), but
+51 of 384 (13.3\,\%) of PRISMM-Bench cases need a chart, most often to check a sentence of the text, 3 of 91 (3.3\,\%) in
+SPOT. So we check charts against tables \emph{and} text claims. All cases share one step, reading exact values from the
+chart, which is what we study. Caveats: PRISMM only holds errors that reviewers noticed, and the labels come from one
+annotator.
+
+\paragraph{What is new.} (i)~A measurement of how often chart-related inconsistencies occur in real errata. (ii)~A benchmark
+with exact ground truth taken from the \LaTeX{} source of 2{,}405 real pgfplots charts, with error kinds seen in real
+errata and true/false text claims (22{,}852 checks on 987 test charts), and a way to generate new paper-style charts by
+editing the values in the papers' own code. (iii)~A 4B model adapted in three training stages (two LoRA stages, then GRPO) and
+combined with inference-time steps, scored step by step; Table~\ref{tab:path} lists the whole path, including what did not work. (iv)~A diagnosis of why reading fails, with an oracle, an
+error anatomy over eight readers including Claude, an abstention study and a learning curve. The repository
+(\url{https://github.com/DunyaYousufzai/chart-auditor}) holds all code, data and stored readings; every number
+here is recomputed from the result files by \texttt{collect.py}.
+
+\begin{table*}[!t]
+\caption{The path of the project, in order, with what each step gave. Rows 1--4 were scored with the early scorer (cells within 5\,\%) and
+were not scored again; later rows use evaluator v2. Sources: \texttt{docs/results/PILOT.md}, \texttt{REAL\_PAPERS.md}, \texttt{GAINS.md}, \texttt{ABSTAIN.md}, \texttt{prompt\_engineering/}.}\label{tab:path}
+\centering\small
+\begin{tabular}{@{}rp{3.6cm}p{11.3cm}@{}}
+\toprule
+ & Step & What we found \\
+\midrule
+1 & Pilot on synthetic and ChartQA charts, no training & DePlot reads 96.8--98.8\,\% of cells, Qwen3-VL-4B 87.4--94.3\,\%; asking Qwen directly ``do chart and table match?'' fails (F1 0.19--0.28), so we keep reading and checking apart. \\
+2 & LoRA stage 1 (synthetic, ChartQA) & Qwen reaches 97.7\,\% on ChartQA, level with DePlot, which was trained on ChartQA. \\
+3 & Real paper charts: our own dataset from the arXiv \LaTeX{} source (pgfplots, DaTikZ-v3) & The domain gap is large: the same model reads 52.0\,\% (base 44.3\,\%, DePlot 40.9\,\%). Looking at false alarms showed that some came from our own reference tables (split labels, hidden axis labels); we fixed the extractor. \\
+4 & LoRA stage 2 on 1{,}047 paper charts & Reading on papers 52.0\,\% $\to$ 60.6\,\% without forgetting ChartQA, but detection F1 did not move (0.742 $\to$ 0.747): a chart is flagged if \emph{any} of its 10--40 cells is off. \\
+5 & Checker: tolerances, a relative rule, oracle & The relative rule did not help (negative result); a label bug (``1.5'' equal to ``15'') caused 20\,\% of the false alarms and was fixed; the oracle shows that \noracleShare\,\% of the errors are reading errors. \\
+6 & Re-render at 1260\,px, benchmark v2 (rank flips, stale tables, text claims), stage 2 retrained & Re-rendering gives +\ngainRerender\ points with no training; the benchmark now has 22{,}852 checks. \\
+7 & Quantization (FP8, NF4), abstention & FP8 keeps the score at 5.0\,GB, NF4 loses \nnfLoss\ points at 2.6\,GB; abstention lowers table false alarms from \nabsFaTabZero\,\% to \nabsFaTabTwenty\,\%. \\
+8 & Prompt engineering & Better prompts gave nothing: \npeBase\,\% (baseline), \npeLabels\,\%, \npeTicks\,\%. \\
+9 & Evaluator v2 (found when correct readings of Claude scored 0) & Everything scored again from stored readings; Claude 83.5\,\% $\to$ \nclaudeCells\,\%, so the gap to Claude is larger. \\
+10 & GRPO (reinforcement learning) & Step 100 chosen on validation; test gain \ntestGainFp\ points (987 charts), \ncolabGainNine\ on a Colab T4 (200 charts). \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+%=====================================================================
+\section{Prior Art and Background}
+
+\textbf{Chart-to-table models.} DePlot \citep{liu2023deplot}, UniChart \citep{masry2023unichart} and ChartGemma
+\citep{masry2024chartgemma} turn a chart into a table or answer questions about it; they are trained on web charts, for
+which ChartQA \citep{masry2022chartqa} is the usual benchmark. CharXiv \citep{wang2024charxiv} shows that realistic
+scientific charts are much harder. We include all three models as baselines. \textbf{General vision-language models.}
+Qwen3-VL \citep{qwen3vl} reads charts without chart-specific training; we start from its 4B version and also test the
+2B and 8B versions. \textbf{Checking papers.} PRISMM-Bench and SPOT collect real errors, and statcheck
+\citep{nuijten2016statcheck} recomputes reported statistics; we are not aware of a tool that checks charts against
+tables or text, nor of a dataset of real chart--table inconsistencies with ground truth.
+
+\textbf{Methods we build on.} LoRA \citep{hu2022lora} trains small low-rank matrices instead of all weights.
+GRPO \citep{shao2024deepseekmath} is a reinforcement-learning method that samples a group of answers for the same input,
+scores them with a reward, and raises the probability of answers better than the group's average, without a value
+model. Self-consistency \citep{wang2023selfconsistency} samples several answers and combines them. Selective prediction
+\citep{geifman2017selective} lets a system answer ``not sure'' when it is doubtful. vLLM \citep{kwon2023vllm} serves
+models fast by batching, and quantization (FP8, and 4-bit NF4 \citep{dettmers2023qlora}) shrinks weights.
+
+%=====================================================================
+\section{The Proposed Application: Model and Fine-Tuning}
+\label{sec:app}
+
+\begin{figure*}[!t]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw=cgrey, rounded corners=2pt, align=center, font=\small, minimum height=1.0cm, inner sep=4pt, fill=white},
+  hl/.style={box, draw=cblue, line width=0.9pt},
+  arr/.style={-{Stealth[length=2.2mm]}, cgrey, line width=0.6pt},
+  lab/.style={font=\scriptsize, text=cgrey}]
+\node[box] (paper) {Paper\\\scriptsize chart, table, text};
+\node[hl, right=0.8cm of paper] (read) {Reader\\\scriptsize Qwen3-VL-4B + LoRA + GRPO\\\scriptsize $N=9$ readings};
+\node[box, right=0.8cm of read] (comb) {Combine\\\scriptsize cell-wise median\\\scriptsize + spread (doubt)};
+\node[box, right=0.8cm of comb] (check) {Checker (plain code)\\\scriptsize tables: align, unit, tolerance\\\scriptsize claims: value, max, trend, order};
+\node[box, right=0.8cm of check] (out) {Verdict\\\scriptsize match / mismatch\\\scriptsize / not sure};
+\draw[arr] (paper) -- node[lab, above] {chart} (read);
+\draw[arr] (read) -- (comb);
+\draw[arr] (comb) -- (check);
+\draw[arr] (check) -- (out);
+\draw[arr] (paper.south) -- ++(0,-0.5) -| node[lab, pos=0.25, below] {paper table or sentence} (check.south);
+\node[box, above=0.55cm of read, fill=cblue!6] (train) {Training: LoRA 1 (web charts), LoRA 2 (paper charts, 1260\,px),\\\scriptsize then GRPO};
+\node[box, above=0.55cm of check, fill=corange!6] (inf) {Inference time: re-render at 1260\,px,\\\scriptsize FP8 weights, vLLM, abstain when readings disagree};
+\draw[arr, dashed] (train) -- (read);
+\draw[arr, dashed] (inf.west) -| (comb.north);
+\end{tikzpicture}}
+\caption{Pipeline. The model only reads; checking is deterministic code, so every flag comes with the cells or claim that caused it.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Data and benchmark}
+\textbf{Charts with exact values.} DaTikZ-v3 \citep{belouadi2024automatikz,datikzv3} holds the TikZ code of about 145k
+figures. We keep pgfplots bar and line charts whose numbers are written in the code, with 1--4 series and 2--15
+points; the table extracted from the code is the chart's exact data, with no reading by eye. Splits are made by
+\emph{paper}: 987 test and 389 validation charts from arXiv papers, and 1{,}029 training charts from other papers.
+DaTikZ stretches every image to $420\times420$\,px, so we re-compile each chart from its code at 1260\,px.
+\textbf{Benchmark.} Each chart gets a paper table that is either its own data (possibly in another unit) or the data
+with one error (a value changed by 2--50\,\%, two rows swapped, a decimal slip). Benchmark v2 adds a \emph{rank flip},
+a \emph{stale table} (all cells moved by 2 or 5\,\%), a \emph{duplicated series} and five kinds of true/false
+\emph{text claims} (a value, a peak, a trend, ``A above B''): 11{,}060 table checks and 11{,}792 claims. A
+200-chart test subset (and 100 validation charts) is packaged in the repository so that Claude Opus 5.5 can be compared.
+\textbf{Metric.} \emph{Cells}: share of the true values read within 5\,\% (``evaluator v2'', Section~\ref{sec:eval}).
+\emph{Balanced}: mean of the share of correct items accepted and the mean share of each error kind caught; we report
+it because F1 rewards flagging everything (it is 0.667 for ``always mismatch'').
+
+\begin{table}[t]
+\caption{Data used. Splits are by paper; no test or validation paper is in any training set.}\label{tab:data}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lp{3.2cm}r@{}}
+\toprule
+Use & Data & Charts \\
+\midrule
+Test / validation & arXiv paper charts & 987 / 389 \\
+Frontier subset & test / val. charts & 200 / 100 \\
+LoRA stage 1 & synthetic, ChartQA & 2{,}000 / 8{,}000 \\
+LoRA stage 2 & paper $\times3$, synth., ChartQA & 1{,}029 / 2{,}200 \\
+Learning curve & generated line charts & 1{,}954 \\
+GRPO & hard synth. / real, filtered & 1{,}708 / 343 \\
+Web-chart check & ChartQA test; synth. seen, unseen & 1{,}000; 200, 200 \\
+Real errors & PRISMM-Bench; SPOT & 384; 91 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reading and checking}
+The reader gets the chart and one fixed prompt asking for the data table. It is sampled $N=9$ times at temperature 0.7
+and the tables are combined cell by cell with the median; the spread of the nine readings is kept as a measure of
+doubt. The checker is plain Python: it orients the table, aligns row and series labels, finds the unit factor
+(1, $10^{\pm3}$, $10^{\pm6}$, 100 or 0.01), and flags a cell whose relative gap exceeds a tolerance picked on
+validation. Gaps are measured relative to $\max(|t|, 0.05\max|t|)$, so that a small value on a large axis (0.2 on a 0--30 axis) does not give a huge
+relative error for a reading one pixel off. A table is a \emph{mismatch} if any cell is flagged and \emph{not sure} if fewer than half of its
+cells were found; a claim is evaluated on the median reading with the same tolerance. The tolerance is chosen on validation (never on test). The model never decides a verdict.
+
+\subsection{Fine-tuning, stages 1 and 2: LoRA}
+We adapt Qwen3-VL-4B with LoRA (rank 16, $\alpha=32$, all linear layers of the language model, 33M parameters,
+0.74\,\% of the model; the vision encoder is frozen). The loss counts only the answer tokens. \textbf{Stage 1} (web
+charts): 2{,}000 synthetic and 8{,}000 ChartQA charts, 2 epochs, learning rate $10^{-4}$, 2\,h\,17 on one RTX 4090.
+\textbf{Stage 2} (paper charts): a second LoRA on the merged stage-1 model, trained on the 1{,}029 re-rendered charts
+(three times, so they weigh more) plus 1{,}100 synthetic and 1{,}100 ChartQA charts against forgetting, images up to
+1280\,px, best validation loss kept (1\,h\,48). No test or validation paper appears in training. Because paper charts
+with exact values are scarce, we also generated 1{,}954 new paper-style line charts by changing the $y$ values inside
+the papers' own \LaTeX{} code (Section~\ref{sec:eval}, learning curve).
+
+\subsection{Fine-tuning, stage 3: reinforcement learning (GRPO)}
+\label{sec:grpo}
+Supervised training copies the true table; it never tells the model which of its own readings is better. GRPO does:
+for one chart the model writes $G=8$ tables, each is scored by a reward, and the update raises the probability of the
+tables that score above the group's average. \textbf{Reward} (\texttt{rl/reward.py}): each true cell gets credit 1 if it is read within 5\,\%, falling to 0 at 30\,\% error, and 0 if it is missing; cells are
+matched by position with the best assignment of series, so legend names and row order do not matter. The reward is the mean credit times
+$(0.70 + 0.15\,[x \text{ labels right}] + 0.15\,[\text{rows and series count right}])$, so a table with wrong numbers gets about 0 even if its shape is right. It uses
+no judge model, and does not use any test chart. \textbf{Data}: hard synthetic charts and hard real arXiv charts; we
+kept the charts where the eight readings differ (reward standard deviation $\ge 0.05$), $2{,}051$ charts (1{,}708 synthetic, 343
+real, the real ones repeated twice). \textbf{Training}: our own GRPO loop on top of the merged stage-2 model, a fresh
+LoRA (rank 16), \ngrpoSteps\ steps of 4 charts $\times$ 8 readings, learning rate $2\cdot10^{-5}$, temperature 0.8, \ngrpoHours\,h on
+one GPU, \ngrpoGB\,GB of memory (the cluster job scripts are in \texttt{slurm/}). We checked on a tiny model that the
+log-probabilities of the loss equal those of generation. Checkpoints were saved every 25 steps; \textbf{one step is one
+model update after practising on 4 charts}, so step 100 is 100 updates after 400 charts. We chose the checkpoint on the 100 validation charts and
+tested the chosen one \emph{once} on the test charts (Section~\ref{sec:eval}).
+
+\subsection{The web application}
+The model is packaged in a demo web app (FastAPI backend, React front end, Docker image with the merged weights). The user can
+upload (i)~a chart image with its table as CSV, or (ii)~a \LaTeX{} file or archive of a paper. For (ii) the backend extracts the
+tables from the \texttt{tabular} environments and re-draws the pgfplots charts with \texttt{pdflatex} (without shell escape and with
+file access restricted), pairs each chart with its most similar table, reads the chart with the model (a local reader that runs on
+CUDA, Apple GPUs or CPU, or a vLLM server), and shows the verdict, the cells that differ, the doubt of the readings and the
+measured reliability of the system, with a note on how much better larger models read. The backend is tested with a fake reader
+(unit tests and a browser click-through); the checker is the same code as in the evaluation.
+
+%=====================================================================
+\section{The Proposed Inference Improvements}
+\label{sec:infer}
+
+The model is not changed by any of the following steps; they change how it is used at test time.
+\textbf{Re-rendering} the charts at 1260\,px from their code instead of using DaTikZ's $420\times420$ image
+(inference-time compute spent on the input). \textbf{Nine readings and the median} (self-consistency, more
+compute at test time): the nine samples are one vLLM request ($n=9$), so the image and the prompt are processed once, not nine times. \textbf{Quantization}: FP8 weights in vLLM (8.5\,GB $\to$ 5.0\,GB), and 4-bit NF4 weights with
+bitsandbytes (2.6\,GB). \textbf{Abstention}: the system answers ``not sure, check by hand'' on the checks whose readings
+disagree most. The doubt signal is free, since the nine readings already exist: for tables, the largest relative
+spread of the cells a check uses; for claims, the share of the nine single readings whose verdict differs from the
+median's. The threshold is fixed on validation. \textbf{Serving}: the model is packaged with a web app (image and table,
+or a whole \LaTeX{} file) in Docker. We also tried to improve the prompt with no training (``copy the $x$ labels digit by digit'',
+``read each point between two ticks'') on the 200 charts: \npeBase\,\% (baseline), \npeLabels\,\% and \npeTicks\,\% of cells, so prompt
+engineering gave no gain (a negative result; this used the earlier name-free scorer).
+
+%=====================================================================
+\section{Evaluation Results}
+\label{sec:eval}
+
+\textbf{Evaluator v2.} All reading scores below use the repository's evaluator v2. Early on, some correct readings of
+Claude scored 0 because numeric $x$ labels had to match exactly ($0.499$ against $0.5$), \LaTeX{} stayed in true labels,
+and unnamed series were paired by order. Evaluator v2 allows a 2\,\% tolerance on $x$, strips \LaTeX, and pairs series by value
+for reading scores only (verdicts use only the $x$ tolerance, so errors such as swapped rows still count). All result
+files were scored again from the stored readings; no model was run again. It raises the open models by 0.3--4.5 points and
+Claude by 8.2, from 83.5\,\% to \nclaudeCells\,\%, so \emph{the gap to Claude is larger than we first reported}.
+Training was not affected: SFT used no scorer and GRPO used its own reward (above).
+
+\subsection{Application quality}
+
+\textbf{Step by step} (Table~\ref{tab:gains}). Reading goes from \ncellsBase\,\% to \ncellsFinal\,\% of cells
+(\ngainTotal\ points), table false alarms fall from \nfaBase\,\% to \nfaFinal\,\%, and the balanced score on text claims
+rises from \nclaimsBase\ to \nclaimsFinal, although no claim was used in training. The two LoRA stages add
+\ngainLoRA\ points, and re-rendering at 1260\,px, which needs no training, adds \ngainRerender\ points, the largest
+single step. Nine readings add \ngainNine\ points over one, FP8 loses nothing, and NF4 costs \nnfLoss\ points for
+weights 1.9$\times$ smaller than FP8. Adapting to papers does not hurt web charts: on ChartQA the final model reads
+\nchartqaFinal\,\% of cells.
+
+\input{generated_gains}
+
+\textbf{Against other readers} (Table~\ref{tab:readers}). Our 4B model reads \noursFull\,\% against \neightB\,\% for the 8B
+model of the same family and \ndeplotCells\,\% for DePlot, the best chart-specific model: \emph{adaptation matters more than size}. Claude
+Opus 5.5 is clearly better on the 200-chart subset (\nclaudeCells\,\% against \noursSubNine\,\% for our model with nine
+readings, balanced table score \nclaudeTable\ against 0.719), but it costs about \$0.012 per chart through an API and
+cannot run on confidential submissions. Our model runs locally on one consumer GPU.
+
+\input{generated_readers}
+
+\textbf{Reinforcement learning} (Table~\ref{tab:grpo}, Figure~\ref{fig:grpo}). On the 100 validation charts, step 100 was the best
+checkpoint (\nvalBefore\,\% $\to$ \nvalBest\,\%, +\nvalGain\ points); the gain is on lines, charts without printed numbers and
+charts with many points, while bars barely change. The reward kept rising until about step 150 but later checkpoints
+read worse, and at step 250 wrong values rise from \nwrongBefore\,\% to \nwrongLast\,\%, so longer training hurt. We then read the 987
+test charts once with step 100: cells rise from \ntestBeforeFp\,\% to \ntestAfterFp\,\% (\ntestGainFp\ points with FP8,
+\ntestGainBf\ with bf16), mostly on lines (\ntestGainLines) and little on bars (\ntestGainBars), and tables, claims and false
+alarms all improve slightly. We also read 200 charts with the new model on a free Colab T4 (fp16): \ncolabBefore\,\%
+$\to$ \ncolabAfter\,\% with nine readings (\ncolabGainNine\ points, 95\,\% range \ncolabLoNine\ to \ncolabHiNine) and
+\ncolabGainOne\ points with one reading.
+
+\input{generated_grpo}
+
+\emph{Why the numbers differ.} The test gain (\ntestGainFp) is smaller than the validation gain (\nvalGain) because step 100 was
+chosen on those 100 validation charts, which makes its validation score a little optimistic (the validation numbers also come
+from the reward's scorer, not evaluator v2). The Colab run uses 200 charts, a different GPU, fp16 instead of FP8 or bf16, and
+random sampling, and its range reaches zero for nine readings, so on its own it cannot prove a gain. The 987-chart run uses the same charts and
+scripts as every other row, so we report it as the main result: \textbf{GRPO gives a small, consistent gain of about 2 points}, larger for
+one reading (\ntestGainOneBf\ with bf16): the model reads better at once, and the median of nine readings had already
+removed part of the noise.
+
+\textbf{Which errors are caught} (Table~\ref{tab:kinds}). The gain of GRPO is in the text claims (peak and trend claims +3 points) and in the share of correct items accepted; 
+the error kinds that need the most precise reading, a changed value (78\,\%) and a stale table (72\,\%, every cell moved by only 2 or 5\,\%), 
+do not change, in line with the finding that precision is not what training fixes.
+
+\input{generated_kinds}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{examples.pdf}
+\caption{Two test charts, true table and median of the nine readings of the GRPO model (Colab run). The charts are not hand-picked: they are the first in the list that meet a rule. (a)~Read right (the model before GRPO read 60\,\% of its cells). (b)~Read wrong (Claude read all cells): the model does not write the points at the end of the line.}
+\label{fig:examples}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{diagnosis.pdf}
+\caption{(a)~Detection F1 when the true data is read with a relative error. (b)~False alarms on the checks still answered when the most doubtful ones are set aside (our model before GRPO). (c)~Reading when stage 2 sees a part of the paper charts; stars: with 1{,}954 generated line charts added.}
+\label{fig:diag}
+\end{figure*}
+
+\textbf{By chart group} (Table~\ref{tab:groups}). GRPO helps where reading is hardest: lines, charts without printed numbers, and charts with 3--4 series; bars and charts with printed numbers hardly change. Figure~\ref{fig:examples} shows one chart read right and one read wrong.
+
+\input{generated_groups}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{grpo.pdf}
+\caption{GRPO. (a)~Mean reward during training (mean of 10 steps). (b)~Cells read within 5\,\% on the 100 validation charts for each saved checkpoint.}
+\label{fig:grpo}
+\end{figure*}
+
+\textbf{Why does reading fail?} (Figures~\ref{fig:anatomy} and~\ref{fig:diag}.) \emph{Oracle.} Replacing the model's reading by the true data and running the same checker gives
+F1 \noracleFone\ with no false alarm; of the \noracleN\ charts our model gets wrong, the oracle gets \noracleReadN\ right
+(\noracleShare\,\%), so the error is the reading. Noise on a perfect reading shows how good reading must be: F1 is \noracleFoneOne\
+at 1\,\% error, \noracleFoneFive\ at 5\,\%, and \noracleFoneEight\ at 8\,\%, which equals flagging everything.
+\emph{Error anatomy.} For every true cell we record what the reader did. Our model (nine readings) gets \nerrOk\,\% right, mixes up
+series in \nerrMix\,\%, is imprecise in \nerrImprecise\,\%, and does not write \nerrMissing\,\% of the cells, mostly on
+lines with many points. Among its false alarms, \nfaStruct\,\% are structural (wrong series or shifted $x$), \nfaImprecise\,\%
+imprecise and \nfaFarOff\,\% far off. Claude is almost exact once it has the right point (\nclaudeImprecise\,\% imprecise,
+\nclaudeMissing\,\% missing) but mixes up series in \nclaudeMix\,\% of the cells: \emph{structure is the open problem for every reader}.
+\emph{More data.} With 0, 25 and 100\,\% of the paper charts in stage 2, reading is \nlcZero, \nlcQuarter\ and \nlcFull\,\%: the first quarter gives most of the gain
+(\nlcFirst\ points) and the rest \nlcRest. Adding 1{,}954 generated line charts gives \nlcAugGain\ more (\nlcAugLines\ on line charts).
+More examples of the same kind do not make the model more precise. \emph{Abstention.} Setting aside the 20\,\% most doubtful checks
+lowers table false alarms from \nabsFaTabZero\,\% to \nabsFaTabTwenty\,\% while the share of errors caught moves from \nabsCaTabZero\,\% to \nabsCaTabTwenty\,\%
+(at random, \nabsFaTabRand\,\%); for claims, false alarms go from \nabsFaClZero\,\% to \nabsFaClTwenty\,\% and errors caught from \nabsCaClZero\,\% to \nabsCaClTwenty\,\%.
+For tables the nine verdicts \emph{agree} on the wrong answer, so reading more often cannot fix a structural error. These abstention
+numbers were measured before GRPO; the threshold must be tuned again for the GRPO model.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{anatomy.pdf}
+\caption{What each reader does with the true cells (987 test charts; Claude on the 200-chart subset). The number is the share read correctly; bars that do not reach 100\,\% hold unparsed output.}
+\label{fig:anatomy}
+\end{figure}
+
+
+\subsection{Run-time performance}
+Table~\ref{tab:runtime} gives the time for one chart with nine readings. With vLLM on an RTX 4090 the model reads a chart in
+\nsecVllm\,s with FP8 weights; the same model in plain Transformers takes \nsecHF\,s, about \nspeedupVllm$\times$ longer. NF4 reduces the
+weights to 2.6\,GB, but plain Transformers is not faster (\nsecNF\,s). On a free Colab T4, which has no FP8 or bf16, the GRPO model needs
+\nsecTfour\,s per chart (fp16, Transformers, \ncolabGB\,GB of memory), so 200 charts take about 75 minutes; this is a
+laptop-class or free-cloud setup, not a production one.
+
+\input{generated_runtime}
+
+\subsection{Why not just use a large model?}
+We measured it. Claude Opus 5.5 reads \nclaudeCells\,\% of cells against \noursSubNine\,\% for our model on the same 200 charts, a clear
+lead, and it makes the same kind of structural mistake (it mixes up series in \nclaudeMix\,\% of the cells).
+It costs about \$0.012 per chart (about 1{,}790 input and 235 output tokens), which is small for one paper, so cost is not the main argument.
+The arguments for the small model are that a paper under review is confidential and must not be sent to an outside API, that our model is
+open and reproducible (a fixed set of weights, one command, no API change that moves the numbers), and that it runs on a single consumer GPU in 5\,GB.
+What the small model gives up is accuracy: 18 points of cells.
+
+%=====================================================================
+\section{Conclusions and Future Directions}
+
+Checking a chart against its paper needs reading the chart well, and reading is where open models fail on scientific charts.
+With a benchmark whose ground truth comes from \LaTeX{} source, two LoRA stages, GRPO and inference-time steps, a 4B model that
+runs locally in 5\,GB reads \ngainTotal\ points better than its base, beats larger and chart-specific open models, reads a chart in
+about \nsecVllm\,s, and turns its own doubt into fewer false alarms. GRPO helped only a little (about 2 points on the test
+charts), and Claude Opus 5.5 is still ahead by about 18 points, so a small local model is useful when cost or confidentiality matter, not
+when accuracy is the only goal.
+
+\textbf{Limitations.} The errors of the benchmark are synthetic, even if their kinds come from real errata; the real PRISMM cases
+were labelled but not run end to end. The charts are pgfplots charts with numbers in their code, and claims come from templates.
+The Claude comparison uses one model, 200 charts and one reading; we ran no significance tests on the 987 charts, only a bootstrap on 200. The
+checkpoint was chosen on 100 validation charts with another scorer than the final one, and the GRPO run was done once.
+\textbf{Future work.} What remains is structural and systematic, so the way the chart is read should change: read the legend
+and $x$ ticks first, calibrate the axis from its ticks or zoom on a region (precision), and ask for the exact $x$ values of the paper's table
+(coverage). A reward for structure, GRPO from a stronger start, tuning the abstention threshold for the GRPO model, scatter and multi-panel charts,
+and an end-to-end test on real papers (extracting claims from the text) are next.
+
+\textbf{Reproducibility.} Every reading used here is stored in the repository, so all scores, the oracle, the error anatomy and the
+abstention curves can be recomputed on a laptop without a GPU (\texttt{frontier\_eval/}, \texttt{docs/results/}, \texttt{rl/results/}),
+and \texttt{report/collect.py} rebuilds every table and figure of this report from those files. Data building, training and reading need a 24\,GB
+GPU; we used an RTX 4090 on the UBELIX cluster of the University of Bern for LoRA, GRPO and the test runs, and a free Colab T4 for the second GRPO check. The
+GRPO model is published as a Docker image (\texttt{bill1bch/chart-auditor-model:grpo-step100}).
+
+\bibliography{refs}
+\bibliographystyle{icml2025}
+
+\end{document}
