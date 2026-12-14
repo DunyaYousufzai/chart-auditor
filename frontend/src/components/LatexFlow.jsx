@@ -1,6 +1,8 @@
 import { useState } from "react"
 import { postForm } from "../api"
 import ResultCard from "./ResultCard"
+import ClaimsBox from "./ClaimsBox"
+import ClaimsResult from "./ClaimsResult"
 import UploadBox from "./UploadBox"
 
 const VERDICT_DOT = { match: "bg-green-600", mismatch: "bg-red-600", not_sure: "bg-amber-500" }
@@ -36,6 +38,7 @@ function LatexFlow({ readings }) {
   const [tableChoice, setTableChoice] = useState({}) // chart id -> table id chosen by the user
   const [csvFiles, setCsvFiles] = useState({}) // chart id -> CSV file uploaded by the user
   const [results, setResults] = useState({}) // chart id -> answer of the server
+  const [claims, setClaims] = useState({}) // chart id -> sentences typed by the user, one per line
   const [checking, setChecking] = useState(false)
 
   function chooseFile(f) {
@@ -77,6 +80,7 @@ function LatexFlow({ readings }) {
     form.append("chart_id", chart.id)
     if (csvFiles[chart.id]) form.append("table", csvFiles[chart.id])
     else form.append("table_id", tableChoice[chart.id] ?? chart.table_id)
+    if ((claims[chart.id] || "").trim()) form.append("claims", claims[chart.id])
     form.append("readings", readings)
     try {
       const r = await postForm("/latex/check", form)
@@ -226,6 +230,14 @@ function LatexFlow({ readings }) {
                   </div>
                 </div>
 
+                <div className="mt-5">
+                  <ClaimsBox
+                    title="Sentences about this chart (optional)"
+                    value={claims[chart.id] || ""}
+                    onChange={(v) => setClaims((old) => ({ ...old, [chart.id]: v }))}
+                  />
+                </div>
+
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <button
                     onClick={() => checkChart(chart)}
@@ -253,6 +265,13 @@ function LatexFlow({ readings }) {
                 {results[chart.id] && (
                   <div className="mt-5">
                     <ResultCard result={results[chart.id]} />
+                    <div className="mt-4">
+                      <ClaimsResult
+                        claims={results[chart.id].claims}
+                        tolerance={results[chart.id].claim_tolerance}
+                        fake={results[chart.id].reader !== "model"}
+                      />
+                    </div>
                   </div>
                 )}
               </div>

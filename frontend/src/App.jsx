@@ -7,6 +7,8 @@ import ResultCard from "./components/ResultCard"
 import LatexFlow from "./components/LatexFlow"
 import ReaderBadge from "./components/ReaderBadge"
 import ReadingsPicker from "./components/ReadingsPicker"
+import ClaimsBox from "./components/ClaimsBox"
+import ClaimsResult from "./components/ClaimsResult"
 
 const STEPS = [
   {
@@ -14,8 +16,8 @@ const STEPS = [
     text: "A small vision model writes the chart as a table. It reads the chart several times and checks how much its readings differ.",
   },
   {
-    title: "Compare with your table",
-    text: "A short Python program matches the labels and compares every pair of numbers. Exact arithmetic, no guessing.",
+    title: "Compare with your table and sentences",
+    text: "A short Python program matches the labels and compares every pair of numbers, and checks each sentence (value, highest, trend, A above B) against the numbers read. Exact arithmetic, no guessing.",
   },
   {
     title: "Give a verdict",
@@ -34,6 +36,7 @@ function App() {
   const [chartUrl, setChartUrl] = useState(null)
   const [tableFile, setTableFile] = useState(null)
   const [tableRows, setTableRows] = useState([])
+  const [claims, setClaims] = useState("")
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -61,7 +64,8 @@ function App() {
     setError(null)
     const form = new FormData()
     form.append("chart", chartFile)
-    form.append("table", tableFile)
+    if (tableFile) form.append("table", tableFile)
+    if (claims.trim()) form.append("claims", claims)
     form.append("readings", readings)
     try {
       setResult(await postForm("/check", form))
@@ -72,7 +76,7 @@ function App() {
     }
   }
 
-  const ready = chartFile && tableFile
+  const ready = chartFile && (tableFile || claims.trim())
 
   return (
     <div id="top" className="flex min-h-screen flex-col bg-paper font-sans text-ink">
@@ -84,8 +88,9 @@ function App() {
             Do your chart and your table tell the same story?
           </h1>
           <p className="mt-5 max-w-xl text-lg text-ink/70">
-            Upload a bar or line chart and the table it comes from, or the LaTeX source of a
-            paper. We read the numbers off the picture and compare them with the table.
+            Upload a bar or line chart with the table it comes from and/or the sentences the paper
+            says about it, or the LaTeX source of a paper. We read the numbers off the picture and
+            check the table and the sentences against them.
           </p>
           <ReaderBadge onInfo={onInfo} />
         </section>
@@ -123,7 +128,7 @@ function App() {
                 onFile={handleChart}
               />
               <UploadBox
-                title="2. Table"
+                title="2. Table (optional if you write sentences)"
                 hint="CSV file"
                 accept=".csv"
                 fileName={tableFile?.name}
@@ -131,6 +136,10 @@ function App() {
               />
             </div>
   
+            <div className="mt-4">
+              <ClaimsBox value={claims} onChange={(v) => { setClaims(v); setResult(null) }} />
+            </div>
+
             {(chartUrl || tableRows.length > 0) && (
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <div className="rounded-lg border border-rule bg-white p-4">
@@ -168,7 +177,7 @@ function App() {
                 {loading ? "Checking..." : "3. Check"}
               </button>
               {!ready && (
-                <p className="text-sm text-ink/60">Choose both files to continue.</p>
+                <p className="text-sm text-ink/60">Choose a chart, then a table or at least one sentence.</p>
               )}
             </div>
   
@@ -179,8 +188,9 @@ function App() {
             )}
   
             {result && (
-              <div className="mt-6">
-                <ResultCard result={result} />
+              <div className="mt-6 space-y-4">
+                {result.verdict && <ResultCard result={result} />}
+                <ClaimsResult claims={result.claims} tolerance={result.claim_tolerance} fake={result.reader !== "model"} />
               </div>
             )}
             </div>
