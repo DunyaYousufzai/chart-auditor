@@ -5,7 +5,7 @@ Two options on the page:
 2. **LaTeX file**: upload a paper's `.tex` (or a `.zip` / `.tar.gz` with the `.tex` and its data files). We find the
    pgfplots charts and the tables, draw the charts, pair each chart with its table, and you go through the charts
    one by one. Every result shows the verdict, every compared value, what the model read, how reliable our model is
-   (74.5% of values within 5% on our test, large models about 95%), and for LaTeX also the exact check
+   (77.4% of values within 5% on our test with the GRPO model, large models about 95%), and for LaTeX also the exact check
    (numbers in the chart's code against the table, no model needed).
 
 The backend picks the reader with `READER` (default `auto`): `local` (the model runs inside the API), `vllm`
@@ -18,7 +18,7 @@ The backend picks the reader with `READER` (default `auto`): `local` (the model 
    (Not tested by me: if loading this folder with plain transformers fails, tell me the error message.)
 2. LaTeX (only for the LaTeX option): Mac `brew install --cask basictex`, then restart the terminal and run
    `sudo tlmgr update --self && sudo tlmgr install pgfplots standalone booktabs xcolor`; also `brew install poppler`.
-   Linux: `sudo apt install texlive-latex-extra texlive-pictures poppler-utils`.
+   Linux: `sudo apt install texlive-latex-base texlive-latex-extra texlive-pictures texlive-fonts-recommended poppler-utils`, then restart the API.
 3. Backend (from the repo root):
    ```
    python -m venv .venv && source .venv/bin/activate
