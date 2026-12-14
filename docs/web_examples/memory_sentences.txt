@@ -1,0 +1,7 @@
+Mamba is above Finch for every sequence length
+Flash Attention v2 is higher than Mamba at 16384
+At 8192, Finch uses 11.8 GB
+Finch increases as sequence length grows
+At 4096, Mamba is 9.5
+Finch is above Flash Attention v2 for every sequence length
+Mamba is highest at 2048
