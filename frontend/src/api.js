@@ -1,5 +1,6 @@
 // Address of the backend (FastAPI). Set VITE_API_URL when it runs somewhere else.
-export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000"
+// An empty VITE_API_URL means "the same server as the page" (the Hugging Face Space serves both).
+export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
 // Send a form (files and fields) to the backend and return the answer as an object.
 // If something goes wrong, throw an Error with a message a person can understand.
