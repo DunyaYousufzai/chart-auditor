@@ -21,6 +21,7 @@ from app import reader  # noqa: E402
 from app.evaluation import evaluation  # noqa: E402
 from app.reader import ReaderError, read_chart  # noqa: E402
 from checker import compare  # noqa: E402
+from claim_text import check_text  # noqa: E402
 from tables import from_csv  # noqa: E402
 
 # Tolerance of the checker: 5 %, the value picked on the validation charts for our model (benchmark v2, tables).
@@ -32,6 +33,9 @@ TAU = float(os.environ.get("CHECK_TAU", "0.05"))
 ABSTAIN_DOUBT = float(os.environ.get("ABSTAIN_DOUBT", "0.2157"))
 # The threshold was measured with 9 readings. With only 3 readings (fast mode) the spread is too noisy to trust.
 ABSTAIN_MIN_READINGS = int(os.environ.get("ABSTAIN_MIN_READINGS", "5"))
+# Tolerance for sentences about the chart: 3 %, the value picked on the validation charts for claims (benchmark v2).
+CLAIM_TAU = float(os.environ.get("CLAIM_TAU", "0.03"))
+MAX_CLAIMS = 20
 MAX_CHART_BYTES = 20_000_000
 MAX_TABLE_BYTES = 2_000_000
 
@@ -106,6 +110,25 @@ def build_result(chart_table, spread, paper, meta, chart_type=None):
     return result
 
 
+def split_claims(text):
+    """The sentences the user typed, one per line (empty lines dropped)."""
+    lines = [ln.strip(" -*\t") for ln in (text or "").splitlines()]
+    lines = [ln for ln in lines if ln]
+    if len(lines) > MAX_CLAIMS:
+        raise HTTPException(status_code=400, detail=f"Please check at most {MAX_CLAIMS} sentences at once.")
+    return lines
+
+
+def check_claims(sentences, chart_table):
+    """Each sentence against what the model read from the chart: how it was understood, and the verdict."""
+    out = []
+    for s in sentences:
+        r = check_text(s, chart_table, tau=CLAIM_TAU) if chart_table is not None else \
+            {"verdict": "not_sure", "error": "The model could not read the chart."}
+        out.append({"sentence": s, "verdict": r["verdict"], "understood": r.get("understood"), "error": r.get("error")})
+    return out
+
+
 # @app.get("/health") means: “when someone asks the door /health, run the function below.”
 @app.get("/health")
 def health():
@@ -115,12 +138,20 @@ def health():
 
 # @app.post("/check") is the same for /check, but with POST, which means “I am sending you something” (our two files).
 @app.post("/check")
-async def check(chart: UploadFile = File(...), table: UploadFile = File(...), readings: int | None = Form(None)):
-    # 1. Read the table: labels in the first column, one column per series
-    raw = await table.read()
-    if len(raw) > MAX_TABLE_BYTES:
-        raise HTTPException(status_code=400, detail="The table file is too large.")
-    paper = parse_paper_table(raw)
+async def check(chart: UploadFile = File(...), table: UploadFile | None = File(None), claims: str | None = Form(None),
+                readings: int | None = Form(None)):
+    # 1. Read the table (labels in the first column, one column per series) and/or the sentences, one per line
+    sentences = split_claims(claims)
+    paper = None
+    if table is not None:
+        raw = await table.read()
+        if len(raw) > MAX_TABLE_BYTES:
+            raise HTTPException(status_code=400, detail="The table file is too large.")
+        paper = parse_paper_table(raw)
+    if paper is None and not sentences:
+        raise HTTPException(status_code=400, detail="Add a table, or at least one sentence about the chart.")
+    if paper is None and not reader.using_model():
+        raise HTTPException(status_code=400, detail="The demo reader (no model) needs a table to copy. Add a CSV table.")
 
     # 2. Read the chart: our model (local, or through vLLM), or the fake reader without a model
     image_bytes = await chart.read()
@@ -128,8 +159,15 @@ async def check(chart: UploadFile = File(...), table: UploadFile = File(...), re
         raise HTTPException(status_code=400, detail="The chart picture is too large (limit 20 MB).")
     chart_table, spread, meta = await run_in_threadpool(run_reader, chart.filename, image_bytes, paper, readings)
 
-    # 3. Compare and answer
-    return build_result(chart_table, spread, paper, meta)
+    # 3. Compare and answer: the table (if any), then every sentence against what the model read
+    if paper is not None:
+        result = build_result(chart_table, spread, paper, meta)
+    else:
+        result = {"verdict": None, "chart_table": chart_table.to_csv() if chart_table is not None else None,
+                  "reader": meta["reader"], "meta": {**meta, "tolerance": CLAIM_TAU}, "evaluation": evaluation()}
+    result["claims"] = check_claims(sentences, chart_table)
+    result["claim_tolerance"] = CLAIM_TAU
+    return result
 
 
 # ---------------------------------------------------------------- the LaTeX option
@@ -145,7 +183,8 @@ async def latex_analyze(paper: UploadFile = File(...)):
 
 @app.post("/latex/check")
 async def latex_check(session: str = Form(...), chart_id: str = Form(...), table_id: str | None = Form(None),
-                      table: UploadFile | None = File(None), readings: int | None = Form(None)):
+                      table: UploadFile | None = File(None), claims: str | None = Form(None),
+                      readings: int | None = Form(None)):
     """Step 2 (once per chart): the model reads the chart picture; compare with the paper table."""
     try:
         s = latex_tools.get_session(session)
@@ -171,6 +210,8 @@ async def latex_check(session: str = Form(...), chart_id: str = Form(...), table
 
     result = build_result(chart_table, spread, paper, meta, chart["chart_type"])
     result["table_used"] = paper_name
+    result["claims"] = check_claims(split_claims(claims), chart_table)
+    result["claim_tolerance"] = CLAIM_TAU
     # extra, only possible with LaTeX: we know the exact numbers of the chart
     result["exact_check"] = latex_tools.exact_check(truth, paper)
     if meta["reader"] == "model":
