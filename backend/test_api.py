@@ -44,7 +44,7 @@ r = c.post("/check", files={"chart": ("chart.png", png.getvalue(), "image/png"),
 check("/check explains a bad table (400)", r.status_code == 400 and "CSV" in r.json()["detail"])
 
 # ---- option 2: LaTeX
-tex = (ROOT / "backend/samples/sample_paper.tex").read_bytes()
+tex = (ROOT / "backend/app/samples/sample_paper.tex").read_bytes()
 r = c.post("/latex/analyze", files={"paper": ("sample_paper.tex", tex, "text/plain")})
 a = r.json()
 check("/latex/analyze finds 2 charts and 3 tables", r.status_code == 200 and len(a["charts"]) == 2 and len(a["tables"]) == 3)
