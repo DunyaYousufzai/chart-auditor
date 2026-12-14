@@ -2,11 +2,12 @@
 
 Source: our own test of 200 real charts from arXiv papers (frontier_eval/), scored with the fair scorer
 (prompt_engineering/fair_scorer.py, rl/reward.py): share of table cells whose value the reader got
-within 5% of the truth. Ours = final model, 9 readings, median. Claude Opus 5.5 = one reading.
-Update these numbers if the model changes (e.g. after the RL experiment).
+within 5% of the truth. Ours = final model (GRPO step 100, bill1bch/chart-auditor-model:grpo-step100), 9 readings,
+median; readings rl/results/grpo_run1/qwen4b_grpo_step100_colab_test.jsonl, scored with rl/eval_model.py.
+Before GRPO it was 74.5 / 83.8 / 71.0. Claude Opus 5.5 = one reading.
 """
 
-OURS = {"all": 74.5, "bars": 83.8, "lines": 71.0}
+OURS = {"all": 77.4, "bars": 84.2, "lines": 74.9}
 CLAUDE = {"all": 95.1, "bars": 93.6, "lines": 95.7}
 
 
