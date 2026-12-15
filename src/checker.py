@@ -21,7 +21,7 @@ from tables import _is_num, parse_number
 
 SCALES = [1, 1000, 1e-3, 1e6, 1e-6, 100, 0.01]
 
-# Evaluator v2 (December 2026). A numeric x label read from the chart is paired with the nearest
+# Evaluator v2 . A numeric x label read from the chart is paired with the nearest
 # numeric x label of the table when it is within X_TOL of the table's x range (and closer than half
 # the gap to the next x). Before, only the exact same number matched, so a reader that wrote x = 0.499
 # for 0.5, or a true table whose labels are LaTeX ("\\(\\displaystyle 4\\)"), lost the whole row.
